@@ -209,7 +209,7 @@ def test_license_endpoints(base, monkeypatch, tmp_path):
                    token=web.TOKEN)
     assert code == 200 and r["saved"] == "WinRAR" and any(x["name"] == "WinRAR" for x in r["rows"])
     code, r = post(base + "/api/licenses", {"name": "WinRAR", "expiry": "2027-13-01"}, token=web.TOKEN)
-    assert code == 400 and "YYYY-MM-DD" in r["error"]
+    assert code == 400 and "연-월-일" in r["error"]
     code, r = post(base + "/api/licenses/import", {"csv": "프로그램,금액\nFigma,180000\n"}, token=web.TOKEN)
     assert code == 200 and r["import"]["saved"] == ["Figma"]
     code, r = post(base + "/api/licenses/remove", {"name": "WinRAR"}, token=web.TOKEN)

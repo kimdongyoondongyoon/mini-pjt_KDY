@@ -626,8 +626,21 @@ $("#csv-file").addEventListener("change", async () => {
   const f = $("#csv-file").files[0];
   if (!f) return;
   if (f.size > 15000) { $("#csv-result").replaceChildren(el("p", { class: "warn", text: "파일이 너무 커요(15KB까지)." })); return; }
-  $("#csv-text").value = await f.text();
+  $("#csv-text").value = decodeCsv(new Uint8Array(await f.arrayBuffer()));
+  $("#csv-result").replaceChildren();
 });
+
+// Excel saves CSV in the Windows Korean code page (CP949) or as UTF-16 "unicode text", not UTF-8:
+// UTF-16 by its byte-order mark, then strict UTF-8, else CP949 (the browser calls it euc-kr)
+function decodeCsv(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^﻿/, "");
+  } catch (e) {
+    return new TextDecoder("euc-kr").decode(bytes);
+  }
+}
 $("#csv-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const out = $("#csv-result");

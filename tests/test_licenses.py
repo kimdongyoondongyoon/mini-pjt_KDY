@@ -27,8 +27,9 @@ INSTALLED = ["반디집 (Bandizip) Professional", "Figma", "WinRAR"]
     ({"name": "Figma", "price_krw": -1}, "1억"),
     ({"name": "Figma", "price_krw": 200_000_000}, "1억"),
     ({"name": "Figma", "period": "주"}, "기간"),
-    ({"name": "Figma", "expiry": "2027/01/01"}, "YYYY-MM-DD"),
-    ({"name": "Figma", "expiry": "2027-02-30"}, "YYYY-MM-DD"),
+    ({"name": "Figma", "expiry": "내년 3월"}, "연-월-일"),
+    ({"name": "Figma", "expiry": "2027-02-30"}, "연-월-일"),
+    ({"name": "Figma", "expiry": "20271340"}, "연-월-일"),
     ({"name": "Figma", "expiry": "3000-01-01"}, "너무"),
     ({"name": "Figma", "paid": "yes"}, "유료"),
     ("Figma", "형식"),
@@ -107,3 +108,22 @@ def test_broken_file_reads_as_empty(mine):
 def test_file_saved_by_notepad_with_bom_still_reads(mine):
     licenses.USER_LICENSES.write_bytes("\ufeff".encode() + json.dumps([{"name": "Figma"}]).encode())
     assert [e["name"] for e in licenses.load_user()] == ["Figma"]
+
+
+def test_excel_style_dates_prices_and_periods_are_understood():
+    for raw, want in [("20261130", "2026-11-30"), ("2026/11/30", "2026-11-30"), ("2026.11.30.", "2026-11-30"),
+                      ("2026-1-5", "2026-01-05")]:
+        assert licenses.validate({"name": "Figma", "expiry": raw}, INSTALLED)["expiry"] == want
+    e = licenses.validate({"name": "Figma", "price_krw": "₩99,700,000", "period": "1년"}, INSTALLED)
+    assert e["price_krw"] == 99_700_000 and e["period"] == "연"
+    assert licenses.validate({"name": "Figma", "period": "1개월"}, INSTALLED)["period"] == "월"
+
+
+def test_csv_saved_by_excel_as_tab_separated_text(mine):
+    # what Excel writes for the sample (decoded from CP949 by the screen): tabs, CRLF, compact date
+    text = "프로그램\t에디션\t금액\t기간\t만료일\t메모\r\nWinRAR\t기업용\t99700000\t연\t20261130\t\r\n"
+    r = licenses.import_csv(text)
+    assert r["saved"] == ["WinRAR"] and r["errors"] == []
+    saved = licenses.load_user()[0]
+    assert saved["expiry"] == "2026-11-30" and saved["price_krw"] == 99_700_000
+    assert licenses.import_csv("프로그램;금액\nFigma;1000\n")["saved"] == ["Figma"]  # semicolon locales

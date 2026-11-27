@@ -22,6 +22,8 @@ USER_LICENSES = status.LIVE_SNAPSHOT_PATH.parent / "user_licenses.json"
 PERIODS = ("연", "월", "영구")
 MAX_PRICE = 100_000_000
 MAX_TEXT = 80
+_PERIOD_WORDS = {"1년": "연", "년": "연", "연간": "연", "매년": "연", "1개월": "월", "개월": "월", "월간": "월",
+                 "매월": "월", "평생": "영구", "무기한": "영구"}
 _CTRL = re.compile(r"[\x00-\x1f\x7f]")
 
 
@@ -66,25 +68,27 @@ def validate(raw: dict, installed: list[str]) -> dict:
     if price in (None, ""):
         out["price_krw"] = None
     else:
-        try:
-            price = int(str(price).replace(",", "").strip())
+        try:  # spreadsheet styles: "99,700,000", "₩99,700,000", "27500원"
+            price = int(re.sub(r"[,\s₩원]", "", str(price)))
         except ValueError:
             raise LicenseError("금액은 숫자로 넣어 주세요.") from None
         if not 0 <= price <= MAX_PRICE:
             raise LicenseError("금액은 0원부터 1억 원 사이로 넣어 주세요.")
         out["price_krw"] = price
-    period = raw.get("period") or None
+    period = _PERIOD_WORDS.get(str(raw.get("period") or "").strip().replace(" ", ""), raw.get("period")) or None
     if period is not None and period not in PERIODS:
         raise LicenseError("기간은 연, 월, 영구 중에서 골라 주세요.")
     out["period"] = period
-    expiry = raw.get("expiry") or None
+    expiry = str(raw.get("expiry") or "").strip() or None
     if expiry is not None:
-        try:
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(expiry)):
+        try:  # Excel writes dates as 20261130, 2026-11-30, 2026/11/30 or 2026.11.30
+            m = re.fullmatch(r"(\d{4})(\d{2})(\d{2})|(\d{4})[-./](\d{1,2})[-./](\d{1,2})\.?", expiry)
+            if not m:
                 raise ValueError
-            d = date.fromisoformat(str(expiry))
+            y, mo, dd = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), m.group(6))
+            d = date(int(y), int(mo), int(dd))
         except ValueError:
-            raise LicenseError("만료일은 YYYY-MM-DD 형식으로 넣어 주세요.") from None
+            raise LicenseError("만료일은 2027-03-31처럼 연-월-일로 넣어 주세요.") from None
         if not 2000 <= d.year <= 2100:
             raise LicenseError("만료일이 너무 멀거나 오래됐어요.")
         expiry = d.isoformat()
@@ -118,7 +122,10 @@ def import_csv(text: str) -> dict:
         raise LicenseError("CSV 내용이 비어 있어요.")
     alias = {"프로그램": "name", "이름": "name", "에디션": "edition", "금액": "price_krw", "기간": "period",
              "만료일": "expiry", "메모": "note", "유료": "paid"}
-    rows = list(csv.DictReader(io.StringIO(text.lstrip("﻿"))))
+    text = text.lstrip("﻿")
+    header = text.splitlines()[0] if text.splitlines() else ""
+    sep = max((",", "\t", ";"), key=header.count)  # Excel "텍스트(탭으로 분리)" and some locales use tab or ;
+    rows = list(csv.DictReader(io.StringIO(text), delimiter=sep))
     if not rows:
         raise LicenseError("CSV에 머리글 줄과 내용이 있어야 해요.")
     installed = [p["name"] for p in status.load_snapshot()["programs"]]
