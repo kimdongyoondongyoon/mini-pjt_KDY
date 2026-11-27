@@ -127,3 +127,29 @@ def test_csv_saved_by_excel_as_tab_separated_text(mine):
     saved = licenses.load_user()[0]
     assert saved["expiry"] == "2026-11-30" and saved["price_krw"] == 99_700_000
     assert licenses.import_csv("프로그램;금액\nFigma;1000\n")["saved"] == ["Figma"]  # semicolon locales
+
+
+def test_partial_csv_keeps_values_entered_before(mine):
+    licenses.upsert({"name": "WinRAR", "paid": True, "expiry": "2027-01-31", "note": "구매팀", "edition": "기업용"})
+    licenses.import_csv("프로그램,금액,만료일\nWinRAR,33000,\n")  # no edition/note columns, empty expiry cell
+    e = licenses.load_user()[0]
+    assert e["price_krw"] == 33000 and e["expiry"] == "2027-01-31" and e["note"] == "구매팀" and e["edition"] == "기업용"
+    licenses.import_csv("프로그램,만료일\nWinRAR,2028-01-31\n")  # a value that is given does replace
+    assert licenses.load_user()[0]["expiry"] == "2028-01-31" and licenses.load_user()[0]["price_krw"] == 33000
+
+
+def test_concurrent_saves_keep_every_entry(mine):
+    import threading
+    names = ["WinRAR", "Figma", "7-Zip", "Adobe Acrobat Pro"]
+    errors = []
+
+    def save(n):
+        try:
+            licenses.upsert({"name": n, "paid": True})
+        except Exception as ex:  # noqa: BLE001
+            errors.append(repr(ex))
+    threads = [threading.Thread(target=save, args=(n,)) for n in names * 5]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert errors == [] and sorted(e["name"] for e in licenses.load_user()) == sorted(names)
+    assert not list(licenses.USER_LICENSES.parent.glob(".user_licenses.*.tmp"))  # no temp files left behind

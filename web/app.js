@@ -480,6 +480,9 @@ async function loadLicenses() {
     state.lic = await api("/api/licenses");
     renderLicenses();
   } catch (e) {
+    state.lic = null;  // nothing loaded: adding or importing would have no program list to work from
+    $("#lic-add").disabled = true;
+    $("#lic-import").disabled = true;
     $("#lic-table").replaceChildren(el("p", { class: "state state--error", text: e.message }));
   }
 }
@@ -596,9 +599,15 @@ $("#lic-remove").addEventListener("click", () => licenseAction("/api/licenses/re
 const csvDlg = $("#csv-dialog");
 // a sample built from this PC's own programs, so every name already matches what is installed
 const CSV_HEAD = ["프로그램", "에디션", "금액", "기간", "만료일", "메모"];
-const csvCell = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+function csvCell(v) {
+  let s = String(v ?? "");
+  // a cell starting like a formula (=, +, -, @) would run in Excel; program names come from the registry,
+  // which any installer can set, so such cells get a leading apostrophe and stay plain text
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
 function sampleRows() {
-  const L = state.lic;
+  const L = state.lic || { rows: [], installed: [] };
   const rows = L.rows.map((r) => [r.name, r.edition || "", r.price_source === "직접 입력" ? r.price_krw : "", r.period || "연", r.expiry || "", r.note || ""]);
   if (!rows.length) rows.push(...L.installed.slice(0, 3).map((n) => [n, "", "", "연", "", ""]));
   return rows;
@@ -613,7 +622,7 @@ $("#csv-download").addEventListener("click", () => {
 });
 
 $("#lic-import").addEventListener("click", () => {
-  const first = sampleRows()[0];
+  const first = sampleRows()[0] || ["반디집", "기업용"];  // no installed programs listed: a generic example
   $("#csv-sample").textContent = `${CSV_HEAD.join(",")}\n${[first[0], first[1] || "기업용", "27500", "연", "2027-03-31", "구매팀"].map(csvCell).join(",")}`;
   $("#csv-text").value = "";
   $("#csv-file").value = "";

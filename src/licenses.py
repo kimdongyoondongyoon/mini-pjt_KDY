@@ -13,8 +13,12 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import re
+import tempfile
+import threading
 from datetime import date, datetime
+from pathlib import Path
 
 from . import status
 
@@ -25,6 +29,8 @@ MAX_TEXT = 80
 _PERIOD_WORDS = {"1년": "연", "년": "연", "연간": "연", "매년": "연", "1개월": "월", "개월": "월", "월간": "월",
                  "매월": "월", "평생": "영구", "무기한": "영구"}
 _CTRL = re.compile(r"[\x00-\x1f\x7f]")
+_FIELDS = ("edition", "price_krw", "period", "expiry", "note")
+_LOCK = threading.RLock()  # the web server is threaded; one license write (and read) at a time
 
 
 class LicenseError(Exception):
@@ -32,18 +38,26 @@ class LicenseError(Exception):
 
 
 def load_user() -> list[dict]:
-    try:
-        data = json.loads(USER_LICENSES.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
-        return []
+    with _LOCK:  # never read while another thread swaps the file in (Windows refuses the swap)
+        try:
+            data = json.loads(USER_LICENSES.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            return []
     return [e for e in data if isinstance(e, dict) and e.get("name")] if isinstance(data, list) else []
 
 
 def _save(entries: list[dict]) -> None:
+    """Write then swap, so a crash never leaves half a file. Callers hold _LOCK for the whole
+    read-change-write; the temp file has its own name so two writers never share it."""
     USER_LICENSES.parent.mkdir(parents=True, exist_ok=True)
-    tmp = USER_LICENSES.with_suffix(".tmp")
-    tmp.write_text(json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(USER_LICENSES)  # write then swap, so a crash never leaves half a file
+    fd, tmp = tempfile.mkstemp(prefix=".user_licenses.", suffix=".tmp", dir=USER_LICENSES.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(entries, ensure_ascii=False, indent=1))
+        os.replace(tmp, USER_LICENSES)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def _text(v) -> str:
@@ -104,14 +118,15 @@ def _require_live() -> None:
 def upsert(raw: dict) -> dict:
     _require_live()
     entry = validate(raw, [p["name"] for p in status.load_snapshot()["programs"]])
-    entries = [e for e in load_user() if e["name"] != entry["name"]] + [entry]
-    _save(entries)
+    with _LOCK:  # read-change-write as one step: concurrent saves must not drop each other
+        _save([e for e in load_user() if e["name"] != entry["name"]] + [entry])
     return entry
 
 
 def remove(name: str) -> None:
     _require_live()
-    _save([e for e in load_user() if e["name"] != _text(name)])
+    with _LOCK:
+        _save([e for e in load_user() if e["name"] != _text(name)])
 
 
 def import_csv(text: str) -> dict:
@@ -129,20 +144,25 @@ def import_csv(text: str) -> dict:
     if not rows:
         raise LicenseError("CSV에 머리글 줄과 내용이 있어야 해요.")
     installed = [p["name"] for p in status.load_snapshot()["programs"]]
-    entries = {e["name"]: e for e in load_user()}
-    saved, errors = [], []
-    for i, row in enumerate(rows[:500], start=2):  # line 1 is the header
-        r = {alias.get((k or "").strip(), (k or "").strip()): (v or "").strip() for k, v in row.items()}
-        r["paid"] = True  # a purchase list holds paid licenses
-        try:
-            e = validate(r, installed)
-        except LicenseError as ex:
-            errors.append({"line": i, "error": str(ex)})
-            continue
-        entries[e["name"]] = e
-        saved.append(e["name"])
-    if saved:
-        _save(list(entries.values()))
+    with _LOCK:
+        entries = {e["name"]: e for e in load_user()}
+        saved, errors = [], []
+        for i, row in enumerate(rows[:500], start=2):  # line 1 is the header
+            r = {alias.get((k or "").strip(), (k or "").strip()): (v or "").strip() for k, v in row.items()}
+            r["paid"] = True  # a purchase list holds paid licenses
+            try:
+                e = validate(r, installed)
+            except LicenseError as ex:
+                errors.append({"line": i, "error": str(ex)})
+                continue
+            # only cells that have a value replace what was entered before; a missing column or an empty
+            # cell keeps the old value (a list with just names and prices must not wipe expiry dates)
+            given = {k for k in _FIELDS if str(r.get(k) or "").strip()}
+            old = entries.get(e["name"])
+            entries[e["name"]] = {**old, **{k: e[k] for k in given}, "paid": True, "updated": e["updated"]} if old else e
+            saved.append(e["name"])
+        if saved:
+            _save(list(entries.values()))
     return {"saved": saved, "errors": errors}
 
 
