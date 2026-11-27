@@ -187,3 +187,30 @@ def test_source_switch_changes_what_every_screen_reads(base, monkeypatch, tmp_pa
     monkeypatch.setattr(web, "run_check", lambda: None)  # a check is already running
     assert post(base + "/api/source", {"source": "live"}, token=web.TOKEN)[0] == 409
     assert os.environ["SNAPSHOT_SOURCE"] == "eval"
+
+
+def test_license_endpoints(base, monkeypatch, tmp_path):
+    import shutil
+    from src import licenses, status
+    monkeypatch.delenv("SNAPSHOT_SOURCE", raising=False)
+    code, body = get(base + "/api/licenses")
+    reg = json.loads(body)
+    assert code == 200 and reg["editable"] is False and reg["rows"]
+    assert post(base + "/api/licenses", {"name": "WinRAR", "paid": True})[0] == 403  # token like every POST
+    code, r = post(base + "/api/licenses", {"name": "WinRAR", "paid": True}, token=web.TOKEN)
+    assert code == 400 and "평가용" in r["error"]  # evaluation data stays fixed
+
+    live = tmp_path / "snapshot.json"
+    shutil.copy(status.SNAPSHOT_PATH, live)
+    monkeypatch.setattr(status, "LIVE_SNAPSHOT_PATH", live)
+    monkeypatch.setattr(licenses, "USER_LICENSES", tmp_path / "u.json")
+    monkeypatch.setenv("SNAPSHOT_SOURCE", "live")
+    code, r = post(base + "/api/licenses", {"name": "WinRAR", "paid": True, "price_krw": "33000", "period": "연"},
+                   token=web.TOKEN)
+    assert code == 200 and r["saved"] == "WinRAR" and any(x["name"] == "WinRAR" for x in r["rows"])
+    code, r = post(base + "/api/licenses", {"name": "WinRAR", "expiry": "2027-13-01"}, token=web.TOKEN)
+    assert code == 400 and "YYYY-MM-DD" in r["error"]
+    code, r = post(base + "/api/licenses/import", {"csv": "프로그램,금액\nFigma,180000\n"}, token=web.TOKEN)
+    assert code == 200 and r["import"]["saved"] == ["Figma"]
+    code, r = post(base + "/api/licenses/remove", {"name": "WinRAR"}, token=web.TOKEN)
+    assert code == 200 and not any(x["name"] == "WinRAR" and x["user_entered"] for x in r["rows"])

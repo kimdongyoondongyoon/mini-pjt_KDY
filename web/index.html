@@ -78,6 +78,7 @@
       <nav class="tabs" role="tablist" aria-label="보기">
         <a role="tab" class="tab" id="tab-chat" href="#chat" aria-controls="view-chat">대화</a>
         <a role="tab" class="tab" id="tab-ledger" href="#ledger" aria-controls="view-ledger">점검 세부 내용</a>
+        <a role="tab" class="tab" id="tab-licenses" href="#licenses" aria-controls="view-licenses">라이선스</a>
       </nav>
 
       <section class="view view--chat" id="view-chat" role="tabpanel" aria-labelledby="tab-chat">
@@ -116,8 +117,111 @@
           <p class="state">점검 세부 내용을 읽는 중이에요.</p>
         </div>
       </section>
+
+      <section class="view view--ledger" id="view-licenses" role="tabpanel" aria-labelledby="tab-licenses" hidden>
+        <div class="ledger__head">
+          <div>
+            <h1>라이선스</h1>
+            <p>유료 프로그램의 에디션, 금액, 만료일이에요. 만료 30일 전부터 알려드려요.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="pill pill--ghost pill--small" id="lic-import">CSV 가져오기</button>
+            <button type="button" class="pill pill--small" id="lic-add">프로그램 추가</button>
+          </div>
+        </div>
+        <div class="lic-summary" id="lic-summary" aria-live="polite"></div>
+        <div class="card table-card" id="lic-table">
+          <p class="state">라이선스를 읽는 중이에요.</p>
+        </div>
+      </section>
     </main>
   </div>
+
+  <dialog class="dialog" id="lic-dialog" aria-labelledby="lic-h">
+    <form method="dialog" class="dialog__form" id="lic-form" novalidate>
+      <header class="dialog__head">
+        <div>
+          <h2 id="lic-h">라이선스 입력</h2>
+          <p>회사에서 산 정보대로 적어 주세요. 비워 둔 금액은 단가표 금액을 써요.</p>
+        </div>
+        <button type="button" class="icon-btn" id="lic-close" aria-label="닫기">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="field">
+        <label class="field__label" for="lic-name">프로그램</label>
+        <select class="input input--wide" id="lic-name"></select>
+      </div>
+      <label class="check-row"><input type="checkbox" id="lic-paid" checked><span>유료 프로그램이에요</span></label>
+      <div class="field">
+        <label class="field__label" for="lic-edition">에디션</label>
+        <input class="input input--wide" id="lic-edition" maxlength="80" placeholder="예: 기업용, Professional">
+      </div>
+      <div class="field">
+        <label class="field__label" for="lic-price">금액</label>
+        <div class="inline">
+          <input class="input input--money" id="lic-price" inputmode="numeric" placeholder="비우면 단가표 금액">
+          <span class="inline__unit">원 /</span>
+          <select class="input" id="lic-period" aria-label="기간">
+            <option value="">기간 선택</option><option value="연">1년</option><option value="월">1개월</option><option value="영구">영구</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="lic-expiry">만료일</label>
+        <input class="input" type="date" id="lic-expiry">
+        <span class="inline__unit">영구 라이선스면 비워 두세요.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="lic-note">메모</label>
+        <input class="input input--wide" id="lic-note" maxlength="80" placeholder="예: 구매 담당, 계약 번호">
+      </div>
+      <p class="dialog__error" id="lic-error" role="alert"></p>
+      <footer class="dialog__foot">
+        <div class="dialog__danger">
+          <button type="button" class="text-btn text-btn--danger" id="lic-remove" hidden>입력 지우기</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="pill pill--ghost" id="lic-cancel">취소</button>
+          <button type="submit" class="pill" id="lic-save">저장</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="csv-dialog" aria-labelledby="csv-h">
+    <form method="dialog" class="dialog__form" id="csv-form" novalidate>
+      <header class="dialog__head">
+        <div>
+          <h2 id="csv-h">구매 목록 가져오기</h2>
+          <p>첫 줄은 머리글이에요. 설치된 프로그램 이름과 맞는 줄만 저장하고, 안 맞는 줄은 이유를 알려드려요.</p>
+        </div>
+        <button type="button" class="icon-btn" id="csv-close" aria-label="닫기">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="csv-head">
+        <pre class="csv-sample" id="csv-sample">프로그램,에디션,금액,기간,만료일,메모</pre>
+        <button type="button" class="pill pill--ghost pill--small" id="csv-download">샘플 CSV 내려받기</button>
+      </div>
+      <p class="inline__unit">샘플에는 내 PC의 유료 프로그램이 미리 들어 있어요. 에디션·금액·만료일만 채워서 다시 올리면 돼요. 기간은 연, 월, 영구 중 하나, 만료일은 2027-03-31 형식이에요.</p>
+      <div class="field">
+        <label class="field__label" for="csv-file">CSV 파일</label>
+        <input type="file" id="csv-file" accept=".csv,text/csv">
+      </div>
+      <div class="field">
+        <label class="field__label" for="csv-text">또는 붙여넣기</label>
+        <textarea class="input input--area" id="csv-text" rows="6" maxlength="15000"></textarea>
+      </div>
+      <div class="csv-result" id="csv-result" aria-live="polite"></div>
+      <footer class="dialog__foot">
+        <div class="actions">
+          <button type="button" class="pill pill--ghost" id="csv-cancel">닫기</button>
+          <button type="submit" class="pill" id="csv-save">가져오기</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
 
   <!-- shown inside the chat, right under the answer that asked for it -->
   <section class="card approval" id="approval" aria-labelledby="appr-h" hidden>

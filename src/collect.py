@@ -478,7 +478,7 @@ def build(now: datetime | None = None) -> dict:
                          "uninstall_command": p["uninstall_command"], "usage_evidence": ev,
                          "size_bytes": size, "size_source": size_source if size else None,
                          "license": classify(p["name"]), "planted": False, "name_source": "registry"})
-    licenses = json.loads(USER_LICENSES.read_text(encoding="utf-8")) if USER_LICENSES.exists() else []
+    licenses = json.loads(USER_LICENSES.read_text(encoding="utf-8-sig")) if USER_LICENSES.exists() else []
     return {
         "schema_version": 1, "as_of": now.isoformat(timespec="seconds"),
         "description": "Live snapshot collected on this PC (read-only). Not for evaluation.",

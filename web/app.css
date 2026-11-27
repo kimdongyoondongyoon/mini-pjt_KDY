@@ -240,6 +240,26 @@ tr[data-status="unused"] td:first-child { color: var(--color-accent-2); }
 .state { padding: var(--space-lg) 0; color: var(--color-muted); font-size: var(--text-sm); }
 .state--error { color: var(--color-error); }
 
+/* ---------- licenses ---------- */
+.lic-summary { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--color-ink-2); }
+.lic-summary strong { color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lic-summary .warn, .lic-summary .warn strong, #lic-table .warn { color: var(--color-accent-2); }
+.lic-summary .quiet, #lic-table .quiet { color: var(--color-muted); }
+.lic-summary p { flex-basis: 100%; }
+.ledger__head .actions { flex-wrap: nowrap; }
+.check-row { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); cursor: pointer; }
+.check-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
+.check-row input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.input--wide { width: 100%; }
+.input--money { width: 160px; }
+.input--area { width: 100%; min-height: 120px; padding: var(--space-sm); resize: vertical; font-variant-numeric: normal; }
+select.input { padding-right: var(--space-lg); }
+.csv-sample { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-inner); background: var(--inner); font: 400 var(--text-xs)/1.6 var(--font-body); color: var(--color-ink-2); white-space: pre-wrap; }
+.csv-head { display: flex; align-items: flex-start; gap: var(--space-sm); }
+.csv-head .csv-sample { flex: 1; min-width: 0; }
+.csv-result:empty { display: none; }
+.csv-result .warn { color: var(--color-accent-2); }
+
 /* ---------- schedule dialog ---------- */
 .dialog {
   width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 0;

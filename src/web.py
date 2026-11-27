@@ -16,7 +16,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import cleanup, schedule, status, tools
+from . import cleanup, licenses, schedule, status, tools
 from .middleware import mask_deep
 from .ui_text import ERROR_TEXT, cleanup_table
 
@@ -182,6 +182,16 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:  # noqa: BLE001 - PowerShell or Task Scheduler trouble must not kill the server
             return self._json(500, {"error": "작업 스케줄러를 다루지 못했어요."})
 
+    def _licenses(self, change):
+        """Run one license change (or none), then answer with the fresh register."""
+        try:
+            extra = change() or {}
+            return self._json(200, {**mask_deep(licenses.register(status.load_snapshot())), **extra})
+        except licenses.LicenseError as e:
+            return self._json(400, {"error": str(e)})
+        except Exception:  # noqa: BLE001 - a broken file must not kill the server
+            return self._json(500, {"error": "라이선스 정보를 다루지 못했어요."})
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if not self._host_ok():
@@ -194,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, f.read_bytes(), (mimetypes.guess_type(f.name)[0] or "text/plain") + "; charset=utf-8")
         if path == "/api/schedule":
             return self._schedule(schedule.status)
+        if path == "/api/licenses":
+            return self._licenses(lambda: None)
         if path == "/api/summary":
             try:
                 return self._json(200, summary())
@@ -218,6 +230,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             return self._json(400, {"error": "요청 형식이 잘못됐어요."})
+        if self.path == "/api/licenses":
+            return self._licenses(lambda: {"saved": licenses.upsert(body)["name"]})
+        if self.path == "/api/licenses/remove":
+            return self._licenses(lambda: licenses.remove(body.get("name")))
+        if self.path == "/api/licenses/import":
+            return self._licenses(lambda: {"import": licenses.import_csv(body.get("csv"))})
         if self.path == "/api/schedule":
             return self._schedule(schedule.register, body)
         if self.path == "/api/schedule/remove":

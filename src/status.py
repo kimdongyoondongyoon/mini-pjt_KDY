@@ -21,9 +21,14 @@ def snapshot_source() -> str:
 
 
 def load_snapshot(path: Path | str | None = None) -> dict:
-    path = path or (LIVE_SNAPSHOT_PATH if snapshot_source() == "live" else SNAPSHOT_PATH)
+    live = path is None and snapshot_source() == "live"
+    path = path or (LIVE_SNAPSHOT_PATH if live else SNAPSHOT_PATH)
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        snap = json.load(f)
+    if live:  # license facts the user entered after the last collection apply at once
+        from .licenses import merge
+        snap = merge(snap)
+    return snap
 
 
 def _d(value: str) -> date:

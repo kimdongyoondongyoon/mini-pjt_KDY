@@ -119,6 +119,7 @@ async function loadSummary() {
     renderSummary(s);
     state.ledger = s.ledger;
     renderLedger();
+    loadLicenses();  // same data source, so the license tab follows the switch and each check
   } catch (e) {
     box.replaceChildren(el("p", { class: "state state--error", text: e.message }),
       el("button", { type: "button", class: "pill pill--ghost pill--small", id: "retry-summary", text: "다시 읽기" }));
@@ -455,11 +456,12 @@ $("#filters").addEventListener("click", (e) => {
 // ---------- tabs (state lives in the URL hash) ----------
 function showTab() {
   const [view, query] = location.hash.slice(1).split("?");
-  const ledger = view === "ledger";
-  $("#view-chat").hidden = ledger;
-  $("#view-ledger").hidden = !ledger;
-  $("#tab-chat").setAttribute("aria-selected", String(!ledger));
-  $("#tab-ledger").setAttribute("aria-selected", String(ledger));
+  const current = ["ledger", "licenses"].includes(view) ? view : "chat";
+  const ledger = current === "ledger";
+  for (const v of ["chat", "ledger", "licenses"]) {
+    $(`#view-${v}`).hidden = v !== current;
+    $(`#tab-${v}`).setAttribute("aria-selected", String(v === current));
+  }
   const f = new URLSearchParams(query || "").get("status");
   if (ledger && f && f !== state.filter && STATUS_KO[f]) {
     state.filter = f;
@@ -468,6 +470,182 @@ function showTab() {
   }
 }
 window.addEventListener("hashchange", showTab);
+
+// ---------- licenses: paid programs, price, expiry (src/licenses.py) ----------
+const won = (n) => `${Number(n).toLocaleString("ko-KR")}원`;
+const PERIOD_KO = { 연: "1년", 월: "1개월", 영구: "영구" };
+
+async function loadLicenses() {
+  try {
+    state.lic = await api("/api/licenses");
+    renderLicenses();
+  } catch (e) {
+    $("#lic-table").replaceChildren(el("p", { class: "state state--error", text: e.message }));
+  }
+}
+
+function renderLicenses() {
+  const L = state.lic;
+  $("#lic-add").disabled = !L.editable;
+  $("#lic-import").disabled = !L.editable;
+  const sum = $("#lic-summary");
+  const parts = [
+    el("span", {}, document.createTextNode("유료 프로그램 "), el("strong", { text: `${L.paid}개` })),
+    el("span", {}, document.createTextNode("1년 비용 "), el("strong", { text: won(L.yearly_total) })),
+  ];
+  if (L.unused_paid_yearly) parts.push(el("span", { class: "warn" }, document.createTextNode("안 쓰는데 나가는 비용 "), el("strong", { text: won(L.unused_paid_yearly) })));
+  if (L.near_expiry) parts.push(el("span", { class: "warn", text: `만료 임박·지남 ${L.near_expiry}개` }));
+  if (L.no_price) parts.push(el("span", { class: "quiet", text: `금액을 모르는 프로그램 ${L.no_price}개` }));
+  sum.replaceChildren(...parts);
+  if (!L.editable) sum.append(el("p", { class: "quiet", text: "평가용 예시 데이터라 입력할 수 없어요. 맨 위에서 '내 PC'로 바꾸면 입력할 수 있어요." }));
+
+  const wrap = $("#lic-table");
+  if (!L.rows.length) {
+    wrap.replaceChildren(el("p", { class: "state", text: L.editable ? "유료로 확인된 프로그램이 없어요. '프로그램 추가'로 직접 넣을 수 있어요." : "유료 프로그램이 없어요." }));
+    return;
+  }
+  const table = el("table");
+  table.append(el("caption", { class: "visually-hidden", text: "유료 프로그램의 금액과 만료일" }));
+  const head = el("tr");
+  for (const [h, cls] of [["프로그램", ""], ["에디션", ""], ["금액", "num"], ["만료일", ""], ["남은 날", ""], ["사용 상태", ""], ["", ""]]) {
+    head.append(el("th", cls ? { scope: "col", class: cls, text: h } : { scope: "col", text: h }));
+  }
+  table.append(el("thead", {}, head));
+  const body = el("tbody");
+  for (const r of L.rows) {
+    const name = el("td", {}, document.createTextNode(r.name));
+    if (r.note) name.append(el("span", { class: "detail", text: r.note }));
+    const price = el("td", { class: "num" });
+    if (r.price_krw == null) price.append(el("span", { class: "quiet", text: "모름" }));
+    else {
+      price.append(document.createTextNode(`${won(r.price_krw)}${r.period && r.period !== "영구" ? ` / ${PERIOD_KO[r.period] || r.period}` : r.period === "영구" ? " (영구)" : ""}`));
+      price.append(el("span", { class: "detail", text: r.price_source }));
+    }
+    const left = r.expired ? el("span", { class: "warn", text: `만료됨 (${-r.days_left}일 지남)` })
+      : r.days_left != null ? el("span", { class: r.near_expiry ? "warn" : "", text: `D-${r.days_left}` })
+        : el("span", { class: "quiet", text: "-" });
+    const edit = el("td", {});
+    if (L.editable) {
+      const b = el("button", { type: "button", class: "text-btn", "data-edit": r.name, text: "수정" });
+      edit.append(b);
+    }
+    body.append(el("tr", { "data-status": r.unused_paid ? "unused" : "" }, name,
+      el("td", { text: r.edition || "-" }), price,
+      el("td", { class: "num-left", text: r.expiry || "입력 안 함" }), el("td", {}, left),
+      el("td", {}, statusWord(r.usage)), edit));
+  }
+  table.append(body);
+  wrap.replaceChildren(table);
+}
+
+const licDlg = $("#lic-dialog");
+function openLicense(name) {
+  const L = state.lic;
+  const row = name ? L.rows.find((r) => r.name === name) : null;
+  const sel = $("#lic-name");
+  const taken = new Set(L.rows.map((r) => r.name));
+  const names = name ? [name] : L.installed.filter((n) => !taken.has(n));
+  sel.replaceChildren(...names.map((n) => el("option", { value: n, text: n })));
+  sel.disabled = Boolean(name);
+  $("#lic-h").textContent = name ? "라이선스 수정" : "프로그램 추가";
+  $("#lic-paid").checked = true;
+  $("#lic-edition").value = row?.edition || "";
+  $("#lic-price").value = row && row.price_source === "직접 입력" ? String(row.price_krw) : "";
+  $("#lic-period").value = row?.period || "";
+  $("#lic-expiry").value = row?.expiry || "";
+  $("#lic-note").value = row?.note || "";
+  $("#lic-remove").hidden = !(row && row.user_entered);
+  $("#lic-error").textContent = "";
+  licDlg.showModal();
+  (name ? $("#lic-edition") : sel).focus();
+}
+function closeLicense() { licDlg.close(); }
+
+async function licenseAction(path, body) {
+  $("#lic-save").disabled = true;
+  $("#lic-error").textContent = "";
+  try {
+    state.lic = await api(path, body);
+    renderLicenses();
+    closeLicense();
+    loadSummary();  // the expiry alert and unused-paid list on the left follow the change
+  } catch (e) {
+    $("#lic-error").textContent = e.message;
+  } finally {
+    $("#lic-save").disabled = false;
+  }
+}
+
+$("#lic-add").addEventListener("click", () => openLicense(null));
+$("#lic-table").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-edit]");
+  if (b) openLicense(b.dataset.edit);
+});
+$("#lic-close").addEventListener("click", closeLicense);
+$("#lic-cancel").addEventListener("click", closeLicense);
+$("#lic-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  licenseAction("/api/licenses", {
+    name: $("#lic-name").value, paid: $("#lic-paid").checked, edition: $("#lic-edition").value,
+    price_krw: $("#lic-price").value.replace(/[,\s원]/g, ""), period: $("#lic-period").value,
+    expiry: $("#lic-expiry").value, note: $("#lic-note").value,
+  });
+});
+$("#lic-remove").addEventListener("click", () => licenseAction("/api/licenses/remove", { name: $("#lic-name").value }));
+
+const csvDlg = $("#csv-dialog");
+// a sample built from this PC's own programs, so every name already matches what is installed
+const CSV_HEAD = ["프로그램", "에디션", "금액", "기간", "만료일", "메모"];
+const csvCell = (v) => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+function sampleRows() {
+  const L = state.lic;
+  const rows = L.rows.map((r) => [r.name, r.edition || "", r.price_source === "직접 입력" ? r.price_krw : "", r.period || "연", r.expiry || "", r.note || ""]);
+  if (!rows.length) rows.push(...L.installed.slice(0, 3).map((n) => [n, "", "", "연", "", ""]));
+  return rows;
+}
+$("#csv-download").addEventListener("click", () => {
+  // BOM so Excel reads the Korean header correctly
+  const text = "﻿" + [CSV_HEAD, ...sampleRows()].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), download: "license_sample.csv" });
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+});
+
+$("#lic-import").addEventListener("click", () => {
+  const first = sampleRows()[0];
+  $("#csv-sample").textContent = `${CSV_HEAD.join(",")}\n${[first[0], first[1] || "기업용", "27500", "연", "2027-03-31", "구매팀"].map(csvCell).join(",")}`;
+  $("#csv-text").value = "";
+  $("#csv-file").value = "";
+  $("#csv-result").replaceChildren();
+  csvDlg.showModal();
+});
+$("#csv-close").addEventListener("click", () => csvDlg.close());
+$("#csv-cancel").addEventListener("click", () => csvDlg.close());
+$("#csv-file").addEventListener("change", async () => {
+  const f = $("#csv-file").files[0];
+  if (!f) return;
+  if (f.size > 15000) { $("#csv-result").replaceChildren(el("p", { class: "warn", text: "파일이 너무 커요(15KB까지)." })); return; }
+  $("#csv-text").value = await f.text();
+});
+$("#csv-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("#csv-result");
+  $("#csv-save").disabled = true;
+  try {
+    const r = await api("/api/licenses/import", { csv: $("#csv-text").value });
+    state.lic = r;
+    renderLicenses();
+    loadSummary();
+    const items = [el("li", { text: `저장한 줄 ${r.import.saved.length}개` })];
+    for (const er of r.import.errors) items.push(el("li", { class: "warn", text: `${er.line}번째 줄: ${er.error}` }));
+    out.replaceChildren(el("ul", { class: "facts" }, ...items));
+  } catch (err) {
+    out.replaceChildren(el("p", { class: "warn", text: err.message }));
+  } finally {
+    $("#csv-save").disabled = false;
+  }
+});
 
 // ---------- chat ----------
 function addMessage(who, text, opts = {}) {
@@ -534,6 +712,7 @@ async function switchSource(src) {
     renderSummary(s);
     state.ledger = s.ledger;
     renderLedger();
+    await loadLicenses();  // the license tab must follow the switch too (it decides whether entry is allowed)
     startFresh(src === "live"
       ? `내 PC 데이터(${s.as_of.slice(0, 16).replace("T", " ")} 수집)로 바꿨어요. 새 대화로 시작해요.`
       : "평가 스냅샷(기준일 고정)으로 바꿨어요. 새 대화로 시작해요.");

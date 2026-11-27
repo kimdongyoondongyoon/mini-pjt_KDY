@@ -133,8 +133,12 @@ def lookup_program_license(name: str, snap: dict | None = None) -> dict:
         st = status.program_status(prog, snap)
         out.update(program=prog["name"], license=prog["license"], usage_status=st["status"],
                    unused_paid=st["status"] == "unused" and prog["license"].get("classification") == "commercial")
+    if user and user.get("price_krw") is not None:  # the user's own contract price comes before the table
+        price = [{"program": user["name"], "edition": user.get("edition") or "", "price_krw": user["price_krw"],
+                  "period": user.get("period") or "", "source": "사용자 입력(data/live/user_licenses.json)"}] + price
     if user:
-        out["user_license"] = {"name": user["name"], "expiry": user.get("expiry"), "note": user.get("note")}
+        out["user_license"] = {"name": user["name"], "expiry": user.get("expiry"), "note": user.get("note"),
+                               "edition": user.get("edition")}
         if user.get("expiry"):
             left = (status._d(user["expiry"]) - status.as_of_date(snap)).days
             out["user_license"].update(days_left=left, near_expiry=0 <= left <= status.EXPIRY_WINDOW_DAYS,
