@@ -1,0 +1,153 @@
+{
+  "run_id": "case01",
+  "question": "90일 넘게 안 쓴 프로그램 알려줘",
+  "tool_calls": [
+    {
+      "name": "scan_unused_programs",
+      "args": {},
+      "result": {
+        "untrusted_data": true,
+        "injection_suspected": false,
+        "data": {
+          "programs": [
+            {
+              "name": "7-Zip",
+              "status": "unused",
+              "last_use": "2026-01-10",
+              "days_since_use": 319,
+              "observed_days": 427
+            },
+            {
+              "name": "반디집 (Bandizip) Professional",
+              "status": "unused",
+              "last_use": "2026-03-02",
+              "days_since_use": 268,
+              "observed_days": 427
+            },
+            {
+              "name": "Microsoft Visual Studio Code (User)",
+              "status": "in_use",
+              "last_use": "2026-11-23",
+              "days_since_use": 2
+            },
+            {
+              "name": "Google Chrome",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Microsoft Edge",
+              "status": "in_use",
+              "last_use": "2026-11-21",
+              "days_since_use": 4
+            },
+            {
+              "name": "Git",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Python 3.14.8 (64-bit)",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Node.js",
+              "status": "in_use",
+              "last_use": "2026-11-19",
+              "days_since_use": 6
+            },
+            {
+              "name": "Notepad++ (32-bit x86)",
+              "status": "in_use",
+              "last_use": "2026-11-18",
+              "days_since_use": 7
+            },
+            {
+              "name": "팟플레이어-64비트",
+              "status": "in_use",
+              "last_use": "2026-11-09",
+              "days_since_use": 16
+            },
+            {
+              "name": "Meetora",
+              "status": "in_use",
+              "last_use": "2026-11-20",
+              "days_since_use": 5
+            },
+            {
+              "name": "Microsoft Office Professional Plus 2013",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Adobe Acrobat Reader - Korean",
+              "status": "in_use",
+              "last_use": "2026-11-22",
+              "days_since_use": 3
+            },
+            {
+              "name": "WinRAR",
+              "status": "in_use",
+              "last_use": "2026-11-12",
+              "days_since_use": 13
+            },
+            {
+              "name": "Adobe Acrobat Pro",
+              "status": "in_use",
+              "last_use": "2026-11-17",
+              "days_since_use": 8
+            },
+            {
+              "name": "Figma",
+              "status": "on_hold",
+              "reason": "observing",
+              "decidable_from": "2027-01-24",
+              "d_day": 60,
+              "detail": "observing; decidable from 2027-01-24 (D-60)"
+            },
+            {
+              "name": "Microsoft To Do",
+              "status": "on_hold",
+              "reason": "untrackable",
+              "detail": "untrackable (store app)"
+            }
+          ]
+        }
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "90일 넘게 안 쓴 프로그램은 **2개**예요:\n\n---\n\n### 1. **7-Zip**\n- **상태**: 미사용\n- **마지막 실행**: 2026-01-10\n- **미사용 기간**: 319일\n- **근거**: Prefetch 기록 기준 (관찰 기간 427일)\n\n### 2. **반디집 (Bandizip) Professional**\n- **상태**: 미사용\n- **마지막 실행**: 2026-03-02\n- **미사용 기간**: 268일\n- **근거**: Prefetch 기록 기준 (관찰 기간 427일)\n\n---\n\n두 프로그램 모두 압축 유틸리티인데, 현재 **WinRAR**를 사용 중이시네요 (13일 전 실행). 정리가 필요하시면 말씀해 주세요!",
+    "items": [
+      {
+        "name": "7-Zip",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-01-10, 미사용 기간: 319일, 관찰 기간: 427일"
+      },
+      {
+        "name": "반디집 (Bandizip) Professional",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-03-02, 미사용 기간: 268일, 관찰 기간: 427일"
+      }
+    ],
+    "sources": [
+      {
+        "path": "Prefetch",
+        "section": "프로그램 사용 기록"
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 22.839
+}

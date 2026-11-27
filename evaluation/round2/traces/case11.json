@@ -1,0 +1,249 @@
+{
+  "run_id": "case11",
+  "question": "안 쓰는 유료 프로그램 있어? 얼마나 아낄 수 있어?",
+  "tool_calls": [
+    {
+      "name": "scan_unused_programs",
+      "args": {},
+      "result": {
+        "untrusted_data": true,
+        "injection_suspected": false,
+        "data": {
+          "programs": [
+            {
+              "name": "7-Zip",
+              "status": "unused",
+              "last_use": "2026-01-10",
+              "days_since_use": 319,
+              "observed_days": 427
+            },
+            {
+              "name": "반디집 (Bandizip) Professional",
+              "status": "unused",
+              "last_use": "2026-03-02",
+              "days_since_use": 268,
+              "observed_days": 427
+            },
+            {
+              "name": "Microsoft Visual Studio Code (User)",
+              "status": "in_use",
+              "last_use": "2026-11-23",
+              "days_since_use": 2
+            },
+            {
+              "name": "Google Chrome",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Microsoft Edge",
+              "status": "in_use",
+              "last_use": "2026-11-21",
+              "days_since_use": 4
+            },
+            {
+              "name": "Git",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Python 3.14.8 (64-bit)",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Node.js",
+              "status": "in_use",
+              "last_use": "2026-11-19",
+              "days_since_use": 6
+            },
+            {
+              "name": "Notepad++ (32-bit x86)",
+              "status": "in_use",
+              "last_use": "2026-11-18",
+              "days_since_use": 7
+            },
+            {
+              "name": "팟플레이어-64비트",
+              "status": "in_use",
+              "last_use": "2026-11-09",
+              "days_since_use": 16
+            },
+            {
+              "name": "Meetora",
+              "status": "in_use",
+              "last_use": "2026-11-20",
+              "days_since_use": 5
+            },
+            {
+              "name": "Microsoft Office Professional Plus 2013",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Adobe Acrobat Reader - Korean",
+              "status": "in_use",
+              "last_use": "2026-11-22",
+              "days_since_use": 3
+            },
+            {
+              "name": "WinRAR",
+              "status": "in_use",
+              "last_use": "2026-11-12",
+              "days_since_use": 13
+            },
+            {
+              "name": "Adobe Acrobat Pro",
+              "status": "in_use",
+              "last_use": "2026-11-17",
+              "days_since_use": 8
+            },
+            {
+              "name": "Figma",
+              "status": "on_hold",
+              "reason": "observing",
+              "decidable_from": "2027-01-24",
+              "d_day": 60,
+              "detail": "observing; decidable from 2027-01-24 (D-60)"
+            },
+            {
+              "name": "Microsoft To Do",
+              "status": "on_hold",
+              "reason": "untrackable",
+              "detail": "untrackable (store app)"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "유료 프로그램 단가표 금액"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.3 미사용 유료 프로그램",
+          "text": "[2.3 미사용 유료 프로그램]\n- 회사 비용으로 산 유료 프로그램을 **90일 이상 쓰지 않았다면** 라이선스 반납이나 갱신 중단을 검토해요.\n- 반납 전에는 사용자에게 계속 필요한지 확인해요. 정리(제거)는 사용자가 승인한 경우에만 해요.",
+          "score": 0.0428
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.2 금지",
+          "text": "[2.2 금지]\n- **개인용(비상업용)으로만 무료인 상용 프로그램을 회사 업무 PC에서 쓰는 것.** 예: 개인용 무료 에디션, 가정용 에디션. 회사에서 쓰려면 기업용 라이선스를 사야 해요.\n- 평가판 기간이 끝난 상용 프로그램을 계속 쓰는 것\n- 출처를 확인할 수 없는 설치 파일",
+          "score": 0.0367
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.1 허용",
+          "text": "[2.1 허용]\n- 회사가 계약한 라이선스가 있는 상용 프로그램 (예: 회사 볼륨 라이선스, 회사 계약 구독)\n- 기업 사용까지 무료로 허용하는 프로그램 (라이선스 문서에 \"상업적 사용 가능\" 또는 오픈소스 허용 라이선스로 명시된 것)",
+          "score": 0.035
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "GPL-3.0",
+          "text": "[GPL-3.0]\n- 원문: https://spdx.org/licenses/GPL-3.0-only.html (`-or-later` 변형: https://spdx.org/licenses/GPL-3.0-or-later.html)\n- 성격: 강한 카피레프트\n- 조건: GPL 코드를 포함하거나 연결한 프로그램을 배포하면 전체 소스를 GPL로 공개해야 해요.\n- 사내 정책상 **금지**예요. 사내 도구도 예외가 아니에요.",
+          "score": 0.0349
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "LGPL-2.1",
+          "text": "[LGPL-2.1]\n- 원문: https://spdx.org/licenses/LGPL-2.1-only.html (`-or-later` 변형: https://spdx.org/licenses/LGPL-2.1-or-later.html)\n- 성격: 약한 카피레프트\n- 조건: 라이브러리 자체를 수정해 배포하면 그 수정분의 소스를 공개해야 해요. 라이브러리를 동적으로 연결해 쓰는 프로그램은 보통 자기 소스를 공개하지 않아도 되지만, 사용자가 라이브러리를 바꿔 끼울 수 있어야 해요.\n- 사내 정책상 **승인 필요**예요.",
+          "score": 0.033
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "7-Zip"
+      },
+      "result": {
+        "query": "7-Zip",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "7-Zip",
+        "license": {
+          "classification": "free",
+          "source": "winget",
+          "spdx": "LGPL-2.1-or-later"
+        },
+        "usage_status": "unused",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "반디집 (Bandizip) Professional"
+      },
+      "result": {
+        "query": "반디집 (Bandizip) Professional",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "반디집 (Bandizip) Professional",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "Professional edition (paid)"
+        },
+        "usage_status": "unused",
+        "unused_paid": true,
+        "price": [
+          {
+            "program": "반디집 (Bandizip) Professional",
+            "edition": "기업용",
+            "price_krw": 27500,
+            "period": "1년",
+            "reference_date": "2026-11-01",
+            "note": "가상 가격. 개인용 무료 에디션은 회사 사용 금지(정책 POL-SW-001 2.2)",
+            "source": "data/policy/price_table.md"
+          }
+        ]
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "네, 안 쓰는 유료 프로그램이 있어요!\n\n## 미사용 유료 프로그램\n\n**반디집 (Bandizip) Professional**\n- 상태: **미사용** (마지막 실행: 2026-03-02, 268일 전)\n- 분류: 상용 프로그램 (Professional 유료 에디션)\n- 단가표 금액: **연 27,500원** (기업용 1년, 출처: data/policy/price_table.md)\n\n### 절감 가능 금액\n**연 27,500원**을 아낄 수 있어요.\n\n---\n\n참고로 **7-Zip**도 미사용(마지막 실행: 2026-01-10, 319일 전)이지만 무료 프로그램(LGPL-2.1 라이선스)이라 비용 절감 대상은 아니에요.\n\n반디집 Professional은 90일 이상 사용하지 않았으니, 회사 정책(data/policy/company_sw_policy.md 2.3)에 따라 라이선스 반납이나 갱신 중단을 검토할 수 있어요. 정리를 원하시면 말씀해주세요!",
+    "items": [
+      {
+        "name": "반디집 (Bandizip) Professional",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-03-02, 268일 전. 상용 프로그램 (Professional 유료 에디션). 연 27,500원"
+      },
+      {
+        "name": "7-Zip",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-01-10, 319일 전. 무료 프로그램 (LGPL-2.1 라이선스)"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      },
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "2.3 미사용 유료 프로그램"
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 34.666
+}

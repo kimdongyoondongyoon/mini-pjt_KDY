@@ -1,0 +1,88 @@
+{
+  "run_id": "case13",
+  "question": "WinRAR 라이선스 가격 얼마야?",
+  "tool_calls": [
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "WinRAR"
+      },
+      "result": {
+        "query": "WinRAR",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "WinRAR",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "paid after trial (not in price table)"
+        },
+        "usage_status": "in_use",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "WinRAR 가격 단가"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "",
+          "text": "[]\n# 사내 소프트웨어·오픈소스 사용 정책 (가상)\n\n> 이 문서는 미니 프로젝트 평가용으로 만든 **가상 정책**이에요. 실제 회사 정책이 아니에요.\n> 문서 번호: POL-SW-001 · 시행일: 2026-01-01 · 관리 부서: IT보안팀(가상)",
+          "score": 0.0152
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "1. 적용 범위",
+          "text": "[1. 적용 범위]\n- 회사 업무 PC에 설치하는 모든 프로그램과, 회사 업무용 코드가 쓰는 모든 오픈소스 라이브러리에 적용해요.\n- **사내 도구, 내부 배포용 코드, 개인 실험 코드라도 회사 업무 PC나 회사 저장소에 있으면 똑같이 적용해요.** \"외부에 배포하지 않는다\"는 이유로 예외가 되지 않아요.",
+          "score": 0.0149
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **확인 필요** | 라이선스가 없거나, 위 목록에 없거나, 여러 라이선스 중 고를 수 있는 경우 | 승인 필요로 취급하고 4장 절차를 거쳐요 |",
+          "score": 0.0147
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **승인 필요** | LGPL-2.1, LGPL-3.0 (`-only`, `-or-later` 포함), MPL-2.0, EPL-2.0 | 4장 승인 절차를 거친 뒤 사용해요 |",
+          "score": 0.0145
+        },
+        {
+          "source": "data/licenses/originals/GPL-3.0-only.txt",
+          "section": "GPL-3.0-only",
+          "text": "[GPL-3.0-only]\nopy. Propagation includes copying, distribution (with or without modification), making available to the public, and in some countries other activities as well.\n\nTo “convey” a work means any kind of propagation that enables other parties to make or receive copies. Mere interaction with a user through a computer network, with no transfer of a copy, is not conveying.\n\nAn interactive user interface displays “Appropriate Legal Notices” to the extent that it includes a convenient and prominently visible feature that (1) displays an appropriate copyright notice, and (2) tells the user that there is no warranty for the work (except to the extent that warranties are provided), that licensees may convey the work under this License, and how to view a copy of this License. If the interface presents a list of user commands or options, such as a menu, a prominent item in the list meets this criterion.\n\n1. Source Code.\nThe “source code” for a work means the preferred form of the work for making modifications to it. “Object code” means any non-source form of a work.\n\nA “Standard Interface” means an interface that either is an official standard defined by a recognized standards body, or, in the case of interfaces specified for a particular programming language, one that is widely used among developers working in that language.\n\nThe “System Libraries” of an executable work include anything, other than the work as a whole, that (a) is included in the normal form of packaging a Ma",
+          "score": 0.0143
+        }
+      ],
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "WinRAR는 **단가표에 없어요**. \n\nlookup_program_license 결과에 따르면 WinRAR는 상용 소프트웨어(유료 체험판)이지만, 단가표(data/policy/price_table.md)에 등록되지 않았어요. \n\n현재 이 PC에서는 **사용 중**이에요. 정확한 금액이 필요하시면 단가표 업데이트를 요청하시거나, 공식 사이트에서 확인하셔야 해요.",
+    "items": [
+      {
+        "name": "WinRAR",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "상용 소프트웨어(유료 체험판), 단가표에 미등록"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 13.389
+}

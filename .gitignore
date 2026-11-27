@@ -1,0 +1,10 @@
+# live data collected on this PC (real program names, paths): never commit
+data/live/
+__pycache__/
+*.sqlite
+.pytest_cache/
+# local tool output
+.playwright-cli/
+.hallmark/before*/
+.hallmark/*.png
+*.log

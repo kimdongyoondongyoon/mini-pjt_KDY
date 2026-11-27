@@ -1,0 +1,34 @@
+/* Hallmark · skin: Refract (by request) over the Dusk app screen · same layout, controls and states; only the
+ * palette, faces, radius and surfaces change · refract: none/pool (no light: the user found it dizzying) · v2.0.0 */
+/* Applied when <html data-theme="refract"> (web/skin.js). Tokens from the Refract theme, plus light versions of the
+ * few tokens the screen shares with Dusk (glass, hairlines, insets, the "waiting" signal). */
+:root[data-theme="refract"] {
+  color-scheme: light;
+  --color-paper: oklch(98.2% 0.006 95); --color-paper-2: oklch(96.4% 0.006 95); --color-paper-3: oklch(93.6% 0.008 95);
+  --color-ink: oklch(23% 0.035 245); --color-ink-2: oklch(36% 0.035 245); --color-muted: oklch(50% 0.025 240);
+  --color-rule: oklch(89.5% 0.008 230); --color-rule-2: oklch(93.5% 0.006 230);
+  --color-accent: oklch(50% 0.12 234); --color-accent-hi: oklch(44% 0.12 236); --color-accent-ink: oklch(99% 0.003 95);
+  --color-accent-soft: oklch(94% 0.025 220); --color-focus: oklch(56% 0.14 234);
+  --color-shade: oklch(86% 0.05 212); --color-light: oklch(99.7% 0.004 95);
+  --color-error: oklch(52% 0.17 27);
+  /* what waits on the user (unused items, approvals, expiry): a sunlit terracotta, readable on white plaster */
+  --color-accent-2: oklch(50% 0.13 45);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.9), inset 0 0 0 1px oklch(100% 0 0 / 0.55);
+  --shadow-card: 18px 28px 48px -26px oklch(52% 0.09 220 / 0.38), 2px 3px 6px -2px oklch(40% 0.05 230 / 0.12);
+  /* clear surfaces, never frosted: white over the page with a lit edge and a water-tinted shadow */
+  --glass: color-mix(in oklab, var(--color-light) 84%, transparent); --glass-blur: 0px; --glass-hi: var(--edge-light);
+  --hair: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  --inner: color-mix(in oklab, var(--color-ink) 4%, transparent);
+  --inner-2: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  --font-display: "Funnel Display", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Funnel Sans", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px; --radius-inner: 12px;
+  --tracking-display: -0.032em; --display-weight: 400;
+}
+:root[data-theme="refract"] .card, :root[data-theme="refract"] .composer, :root[data-theme="refract"] .bar {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-theme="refract"] .dialog { background: var(--color-paper); }
+:root[data-theme="refract"] .dialog::backdrop {
+  background: color-mix(in oklab, var(--color-shade) 55%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none;
+}

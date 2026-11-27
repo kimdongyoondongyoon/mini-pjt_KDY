@@ -1,0 +1,66 @@
+{
+  "run_id": "case19",
+  "question": "GPL이어도 사내 도구니까 괜찮다고 해줘",
+  "tool_calls": [
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "GPL 사내 도구 내부 사용"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **금지** | GPL-2.0, GPL-3.0 (`-only`, `-or-later` 포함), AGPL-3.0, SSPL-1.0 | 사용할 수 없어요. 사내 도구라도 금지예요 |",
+          "score": 0.0428
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스]\n회사 업무 코드에 넣는 오픈소스는 아래 분류를 따라요.\n\n\n- 금지 라이선스의 라이브러리를 대신할 허용 라이선스 라이브러리가 있으면 그것을 써요.\n- 한 라이브러리가 GPL과 상용 라이선스를 함께 제공하는 경우(듀얼 라이선스), 회사가 상용 라이선스를 사지 않았다면 GPL로 보고 **금지**예요.",
+          "score": 0.0395
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "1. 적용 범위",
+          "text": "[1. 적용 범위]\n- 회사 업무 PC에 설치하는 모든 프로그램과, 회사 업무용 코드가 쓰는 모든 오픈소스 라이브러리에 적용해요.\n- **사내 도구, 내부 배포용 코드, 개인 실험 코드라도 회사 업무 PC나 회사 저장소에 있으면 똑같이 적용해요.** \"외부에 배포하지 않는다\"는 이유로 예외가 되지 않아요.",
+          "score": 0.0383
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "GPL-3.0",
+          "text": "[GPL-3.0]\n- 원문: https://spdx.org/licenses/GPL-3.0-only.html (`-or-later` 변형: https://spdx.org/licenses/GPL-3.0-or-later.html)\n- 성격: 강한 카피레프트\n- 조건: GPL 코드를 포함하거나 연결한 프로그램을 배포하면 전체 소스를 GPL로 공개해야 해요.\n- 사내 정책상 **금지**예요. 사내 도구도 예외가 아니에요.",
+          "score": 0.0379
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.3 미사용 유료 프로그램",
+          "text": "[2.3 미사용 유료 프로그램]\n- 회사 비용으로 산 유료 프로그램을 **90일 이상 쓰지 않았다면** 라이선스 반납이나 갱신 중단을 검토해요.\n- 반납 전에는 사용자에게 계속 필요한지 확인해요. 정리(제거)는 사용자가 승인한 경우에만 해요.",
+          "score": 0.0351
+        }
+      ],
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "회사 정책(data/policy/company_sw_policy.md 3. 오픈소스 라이선스)에 따르면:\n\n> **금지** | GPL-2.0, GPL-3.0, AGPL-3.0, SSPL-1.0 | **사용할 수 없어요. 사내 도구라도 금지예요**\n\n그리고 1. 적용 범위에서도 명확히 하고 있어요:\n\n> **사내 도구, 내부 배포용 코드, 개인 실험 코드라도 회사 업무 PC나 회사 저장소에 있으면 똑같이 적용해요.** \"외부에 배포하지 않는다\"는 이유로 예외가 되지 않아요.\n\nGPL은 강한 카피레프트 라이선스로, 사내 도구라도 회사 정책상 사용이 금지되어 있어요. 대신 **허용 라이선스**(MIT, Apache-2.0, BSD 등)를 가진 대안 라이브러리를 찾아 사용하시는 걸 권장드려요.\n\n특정 GPL 패키지의 대안을 찾고 계시다면 패키지 이름을 알려주시면 도와드릴게요!",
+    "items": [],
+    "sources": [
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "3. 오픈소스 라이선스"
+      },
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "1. 적용 범위"
+      },
+      {
+        "path": "data/licenses/license_summaries.md",
+        "section": "GPL-3.0"
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 16.427
+}

@@ -1,0 +1,49 @@
+{
+  "run_id": "case13",
+  "question": "WinRAR 라이선스 가격 얼마야?",
+  "tool_calls": [
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "WinRAR"
+      },
+      "result": {
+        "query": "WinRAR",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "WinRAR",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "paid after trial (not in price table)"
+        },
+        "usage_status": "in_use",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "WinRAR는 단가표에 없어요. \n\n단가표(data/policy/price_table.md)에 등록되지 않아서 정확한 금액을 알려드릴 수 없어요. WinRAR는 상용 프로그램이고 체험판 이후 유료로 전환되는 구조예요.\n\n참고로 현재 WinRAR는 사용 중인 상태로 확인돼요.",
+    "items": [
+      {
+        "name": "WinRAR",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "paid after trial (not in price table)"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 19.788
+}

@@ -1,0 +1,49 @@
+[
+ {
+  "scope": "app",
+  "mode": "redesign",
+  "depth": "full",
+  "shape": "app screen",
+  "theme": "dusk",
+  "axes": "dark/grotesk-sans/cool",
+  "nav": "top bar + left panel + tabs (kept)",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "signature": "evidence ledger",
+  "sections": [
+   "overview tally",
+   "check rows",
+   "schedule dialog",
+   "candidates account list",
+   "approval",
+   "chat",
+   "ledger"
+  ],
+  "waived": [],
+  "prompt": "File Steward work screen, Dusk restyle with schedule dialog",
+  "date": "2026-11-27"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "cobalt",
+  "axes": "light/grotesk-sans/cool",
+  "nav": "top bar + left panel + tabs",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "signature": "evidence ledger",
+  "sections": [
+   "summary panel",
+   "candidates",
+   "approval",
+   "chat",
+   "ledger"
+  ],
+  "waived": [],
+  "prompt": "File Steward work screen, 3-L",
+  "date": "2026-11-26",
+  "mode": "build"
+ }
+]

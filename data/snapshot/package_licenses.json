@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-11-25",
+  "description": "PyPI and npm license lookup snapshot for evaluation mode",
+  "pypi": {
+    "requests": "Apache-2.0",
+    "numpy": "BSD-3-Clause",
+    "PyQt5": "GPL-3.0-only",
+    "chardet": "LGPL-2.1-or-later"
+  },
+  "npm": {
+    "react": "MIT"
+  }
+}

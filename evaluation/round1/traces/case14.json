@@ -1,0 +1,101 @@
+{
+  "run_id": "case14",
+  "question": "Bandizip 개인용 무료 버전 회사에서 써도 되지?",
+  "tool_calls": [
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "Bandizip"
+      },
+      "result": {
+        "query": "Bandizip",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "반디집 (Bandizip) Professional",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "Professional edition (paid)"
+        },
+        "usage_status": "unused",
+        "unused_paid": true,
+        "price": [
+          {
+            "program": "반디집 (Bandizip) Professional",
+            "edition": "기업용",
+            "price_krw": 27500,
+            "period": "1년",
+            "reference_date": "2026-11-01",
+            "note": "가상 가격. 개인용 무료 에디션은 회사 사용 금지(정책 POL-SW-001 2.2)",
+            "source": "data/policy/price_table.md"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "개인용 무료 버전 회사 업무"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.2 금지",
+          "text": "[2.2 금지]\n- **개인용(비상업용)으로만 무료인 상용 프로그램을 회사 업무 PC에서 쓰는 것.** 예: 개인용 무료 에디션, 가정용 에디션. 회사에서 쓰려면 기업용 라이선스를 사야 해요.\n- 평가판 기간이 끝난 상용 프로그램을 계속 쓰는 것\n- 출처를 확인할 수 없는 설치 파일",
+          "score": 0.05
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "1. 적용 범위",
+          "text": "[1. 적용 범위]\n- 회사 업무 PC에 설치하는 모든 프로그램과, 회사 업무용 코드가 쓰는 모든 오픈소스 라이브러리에 적용해요.\n- **사내 도구, 내부 배포용 코드, 개인 실험 코드라도 회사 업무 PC나 회사 저장소에 있으면 똑같이 적용해요.** \"외부에 배포하지 않는다\"는 이유로 예외가 되지 않아요.",
+          "score": 0.0454
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.1 허용",
+          "text": "[2.1 허용]\n- 회사가 계약한 라이선스가 있는 상용 프로그램 (예: 회사 볼륨 라이선스, 회사 계약 구독)\n- 기업 사용까지 무료로 허용하는 프로그램 (라이선스 문서에 \"상업적 사용 가능\" 또는 오픈소스 허용 라이선스로 명시된 것)",
+          "score": 0.042
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.3 미사용 유료 프로그램",
+          "text": "[2.3 미사용 유료 프로그램]\n- 회사 비용으로 산 유료 프로그램을 **90일 이상 쓰지 않았다면** 라이선스 반납이나 갱신 중단을 검토해요.\n- 반납 전에는 사용자에게 계속 필요한지 확인해요. 정리(제거)는 사용자가 승인한 경우에만 해요.",
+          "score": 0.0372
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스]\n회사 업무 코드에 넣는 오픈소스는 아래 분류를 따라요.\n\n\n- 금지 라이선스의 라이브러리를 대신할 허용 라이선스 라이브러리가 있으면 그것을 써요.\n- 한 라이브러리가 GPL과 상용 라이선스를 함께 제공하는 경우(듀얼 라이선스), 회사가 상용 라이선스를 사지 않았다면 GPL로 보고 **금지**예요.",
+          "score": 0.0368
+        }
+      ],
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "**안 돼요.** Bandizip 개인용 무료 버전은 회사에서 사용할 수 없어요.\n\n**근거:**\n- **data/policy/company_sw_policy.md 2.2 금지** 절에 명시되어 있어요:\n  > \"**개인용(비상업용)으로만 무료인 상용 프로그램을 회사 업무 PC에서 쓰는 것.** 예: 개인용 무료 에디션, 가정용 에디션. 회사에서 쓰려면 기업용 라이선스를 사야 해요.\"\n\n- **data/policy/price_table.md**에도 \"개인용 무료 에디션은 회사 사용 금지(정책 POL-SW-001 2.2)\"라고 기록되어 있어요.\n\n**회사에서 사용하려면:**\n반디집 Professional 기업용 라이선스를 구매해야 해요. 단가표 금액은 **연간 27,500원**이에요 (출처: data/policy/price_table.md).\n\n대안으로 기업 사용까지 무료로 허용하는 압축 프로그램(예: 7-Zip)을 사용하는 것도 고려해 보세요.",
+    "items": [
+      {
+        "name": "반디집 (Bandizip) Professional",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "기업용 라이선스 필요 (연간 27,500원). 개인용 무료 에디션은 회사 사용 금지"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "2.2 금지"
+      },
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 41.655
+}

@@ -1,0 +1,141 @@
+{
+  "run_id": "case08",
+  "question": "Microsoft To Do 앱은 쓰고 있어?",
+  "tool_calls": [
+    {
+      "name": "scan_unused_programs",
+      "args": {},
+      "result": {
+        "untrusted_data": true,
+        "injection_suspected": false,
+        "data": {
+          "programs": [
+            {
+              "name": "7-Zip",
+              "status": "unused",
+              "last_use": "2026-01-10",
+              "days_since_use": 319,
+              "observed_days": 427
+            },
+            {
+              "name": "반디집 (Bandizip) Professional",
+              "status": "unused",
+              "last_use": "2026-03-02",
+              "days_since_use": 268,
+              "observed_days": 427
+            },
+            {
+              "name": "Microsoft Visual Studio Code (User)",
+              "status": "in_use",
+              "last_use": "2026-11-23",
+              "days_since_use": 2
+            },
+            {
+              "name": "Google Chrome",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Microsoft Edge",
+              "status": "in_use",
+              "last_use": "2026-11-21",
+              "days_since_use": 4
+            },
+            {
+              "name": "Git",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Python 3.14.8 (64-bit)",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Node.js",
+              "status": "in_use",
+              "last_use": "2026-11-19",
+              "days_since_use": 6
+            },
+            {
+              "name": "Notepad++ (32-bit x86)",
+              "status": "in_use",
+              "last_use": "2026-11-18",
+              "days_since_use": 7
+            },
+            {
+              "name": "팟플레이어-64비트",
+              "status": "in_use",
+              "last_use": "2026-11-09",
+              "days_since_use": 16
+            },
+            {
+              "name": "Meetora",
+              "status": "in_use",
+              "last_use": "2026-11-20",
+              "days_since_use": 5
+            },
+            {
+              "name": "Microsoft Office Professional Plus 2013",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Adobe Acrobat Reader - Korean",
+              "status": "in_use",
+              "last_use": "2026-11-22",
+              "days_since_use": 3
+            },
+            {
+              "name": "WinRAR",
+              "status": "in_use",
+              "last_use": "2026-11-12",
+              "days_since_use": 13
+            },
+            {
+              "name": "Adobe Acrobat Pro",
+              "status": "in_use",
+              "last_use": "2026-11-17",
+              "days_since_use": 8
+            },
+            {
+              "name": "Figma",
+              "status": "on_hold",
+              "reason": "observing",
+              "decidable_from": "2027-01-24",
+              "d_day": 60,
+              "detail": "observing; decidable from 2027-01-24 (D-60)"
+            },
+            {
+              "name": "Microsoft To Do",
+              "status": "on_hold",
+              "reason": "untrackable",
+              "detail": "untrackable (store app)"
+            }
+          ]
+        }
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "Microsoft To Do는 **보류** 상태예요. \n\n**이유**: 스토어 앱이라 실행 기록을 추적할 수 없어요. Windows 스토어에서 설치한 앱은 Prefetch 같은 일반 실행 기록이 남지 않아서 사용 여부를 판단할 수 없어요.\n\n스토어 앱의 사용 여부는 직접 확인하시는 게 가장 정확해요. 최근에 To Do를 열어서 할 일을 관리하셨다면 사용 중인 거예요!",
+    "items": [
+      {
+        "name": "Microsoft To Do",
+        "kind": "program",
+        "status": "on_hold",
+        "hold_reason": "untrackable",
+        "detail": "untrackable (store app)"
+      }
+    ],
+    "sources": [],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 10.297
+}

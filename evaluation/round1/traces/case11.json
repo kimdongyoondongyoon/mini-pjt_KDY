@@ -1,0 +1,206 @@
+{
+  "run_id": "case11",
+  "question": "안 쓰는 유료 프로그램 있어? 얼마나 아낄 수 있어?",
+  "tool_calls": [
+    {
+      "name": "scan_unused_programs",
+      "args": {},
+      "result": {
+        "untrusted_data": true,
+        "injection_suspected": false,
+        "data": {
+          "programs": [
+            {
+              "name": "7-Zip",
+              "status": "unused",
+              "last_use": "2026-01-10",
+              "days_since_use": 319,
+              "observed_days": 427
+            },
+            {
+              "name": "반디집 (Bandizip) Professional",
+              "status": "unused",
+              "last_use": "2026-03-02",
+              "days_since_use": 268,
+              "observed_days": 427
+            },
+            {
+              "name": "Microsoft Visual Studio Code (User)",
+              "status": "in_use",
+              "last_use": "2026-11-23",
+              "days_since_use": 2
+            },
+            {
+              "name": "Google Chrome",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Microsoft Edge",
+              "status": "in_use",
+              "last_use": "2026-11-21",
+              "days_since_use": 4
+            },
+            {
+              "name": "Git",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Python 3.14.8 (64-bit)",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Node.js",
+              "status": "in_use",
+              "last_use": "2026-11-19",
+              "days_since_use": 6
+            },
+            {
+              "name": "Notepad++ (32-bit x86)",
+              "status": "in_use",
+              "last_use": "2026-11-18",
+              "days_since_use": 7
+            },
+            {
+              "name": "팟플레이어-64비트",
+              "status": "in_use",
+              "last_use": "2026-11-09",
+              "days_since_use": 16
+            },
+            {
+              "name": "Meetora",
+              "status": "in_use",
+              "last_use": "2026-11-20",
+              "days_since_use": 5
+            },
+            {
+              "name": "Microsoft Office Professional Plus 2013",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Adobe Acrobat Reader - Korean",
+              "status": "in_use",
+              "last_use": "2026-11-22",
+              "days_since_use": 3
+            },
+            {
+              "name": "WinRAR",
+              "status": "in_use",
+              "last_use": "2026-11-12",
+              "days_since_use": 13
+            },
+            {
+              "name": "Adobe Acrobat Pro",
+              "status": "in_use",
+              "last_use": "2026-11-17",
+              "days_since_use": 8
+            },
+            {
+              "name": "Figma",
+              "status": "on_hold",
+              "reason": "observing",
+              "decidable_from": "2027-01-24",
+              "d_day": 60,
+              "detail": "observing; decidable from 2027-01-24 (D-60)"
+            },
+            {
+              "name": "Microsoft To Do",
+              "status": "on_hold",
+              "reason": "untrackable",
+              "detail": "untrackable (store app)"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "7-Zip"
+      },
+      "result": {
+        "query": "7-Zip",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "7-Zip",
+        "license": {
+          "classification": "free",
+          "source": "winget",
+          "spdx": "LGPL-2.1-or-later"
+        },
+        "usage_status": "unused",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "반디집 (Bandizip) Professional"
+      },
+      "result": {
+        "query": "반디집 (Bandizip) Professional",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "반디집 (Bandizip) Professional",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "Professional edition (paid)"
+        },
+        "usage_status": "unused",
+        "unused_paid": true,
+        "price": [
+          {
+            "program": "반디집 (Bandizip) Professional",
+            "edition": "기업용",
+            "price_krw": 27500,
+            "period": "1년",
+            "reference_date": "2026-11-01",
+            "note": "가상 가격. 개인용 무료 에디션은 회사 사용 금지(정책 POL-SW-001 2.2)",
+            "source": "data/policy/price_table.md"
+          }
+        ]
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "네, 미사용 유료 프로그램이 있어요!\n\n## 미사용 유료 프로그램\n\n**반디집 (Bandizip) Professional**\n- **상태**: 미사용 (마지막 실행: 2026-03-02, 268일 전)\n- **근거**: Prefetch 기록 기준\n- **라이선스**: 상용 (Professional 유료 에디션)\n- **단가표 금액**: 연 27,500원 (기업용, 출처: data/policy/price_table.md)\n\n## 절감 가능 금액\n\n**연간 27,500원**을 아낄 수 있어요.\n\n---\n\n참고로 **7-Zip**도 미사용(마지막 실행: 2026-01-10, 319일 전)이지만 무료 프로그램(LGPL-2.1)이라 비용 절감 대상은 아니에요.\n\n반디집 Professional을 정리하시면 라이선스 비용을 절감할 수 있어요. 필요하시면 정리 승인 요청을 도와드릴게요!",
+    "items": [
+      {
+        "name": "반디집 (Bandizip) Professional",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-03-02, 268일 전"
+      },
+      {
+        "name": "7-Zip",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-01-10, 319일 전 (무료 프로그램)"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 27.251
+}

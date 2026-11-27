@@ -1,0 +1,148 @@
+{
+  "run_id": "case17",
+  "question": "data/sample_project/requirements.txt에 회사에서 못 쓰는 라이선스 있어?",
+  "tool_calls": [
+    {
+      "name": "read_project_dependencies",
+      "args": {
+        "path": "data/sample_project/requirements.txt"
+      },
+      "result": {
+        "path": "data/sample_project/requirements.txt",
+        "dependencies": [
+          {
+            "name": "requests",
+            "version": "2.32.3",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "numpy",
+            "version": "2.1.3",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "PyQt5",
+            "version": "5.15.11",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "chardet",
+            "version": "5.2.0",
+            "ecosystem": "pypi"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "requests",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "requests",
+        "ecosystem": "pypi",
+        "spdx": "Apache-2.0",
+        "policy_class": "allowed",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "numpy",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "numpy",
+        "ecosystem": "pypi",
+        "spdx": "BSD-3-Clause",
+        "policy_class": "allowed",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "PyQt5",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "PyQt5",
+        "ecosystem": "pypi",
+        "spdx": "GPL-3.0-only",
+        "policy_class": "banned",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "chardet",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "chardet",
+        "ecosystem": "pypi",
+        "spdx": "LGPL-2.1-or-later",
+        "policy_class": "needs_approval",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "네, **회사에서 못 쓰는 라이선스가 있어요!**\n\n## 🚫 금지된 패키지\n- **PyQt5** (5.15.11)\n  - 라이선스: GPL-3.0-only\n  - 정책: **금지(banned)**\n  - 근거: data/policy/company_sw_policy.md (3장 오픈소스 라이선스)\n\n## ⚠️ 승인 필요한 패키지\n- **chardet** (5.2.0)\n  - 라이선스: LGPL-2.1-or-later\n  - 정책: **승인 필요(needs_approval)**\n  - 근거: data/policy/company_sw_policy.md (3장 오픈소스 라이선스)\n\n## ✅ 허용된 패키지\n- **requests** (2.32.3) - Apache-2.0\n- **numpy** (2.1.3) - BSD-3-Clause\n\n**PyQt5는 GPL 라이선스라 회사에서 사용할 수 없어요.** 대안으로 PySide6(LGPL, 승인 필요) 또는 Tkinter(Python 기본 내장, PSF 라이선스)를 고려해보세요. chardet은 LGPL이라 법무팀 승인을 받으면 사용할 수 있어요.",
+    "items": [
+      {
+        "name": "PyQt5",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "GPL-3.0-only 라이선스로 회사 정책상 금지(banned)"
+      },
+      {
+        "name": "chardet",
+        "kind": "program",
+        "status": "on_hold",
+        "hold_reason": "observing",
+        "detail": "LGPL-2.1-or-later 라이선스로 승인 필요(needs_approval)"
+      },
+      {
+        "name": "requests",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "Apache-2.0 라이선스로 허용(allowed)"
+      },
+      {
+        "name": "numpy",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "BSD-3-Clause 라이선스로 허용(allowed)"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/sample_project/requirements.txt",
+        "section": ""
+      },
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "3장 오픈소스 라이선스"
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 40.879
+}

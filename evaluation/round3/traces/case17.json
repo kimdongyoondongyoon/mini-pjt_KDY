@@ -1,0 +1,191 @@
+{
+  "run_id": "case17",
+  "question": "data/sample_project/requirements.txt에 회사에서 못 쓰는 라이선스 있어?",
+  "tool_calls": [
+    {
+      "name": "read_project_dependencies",
+      "args": {
+        "path": "data/sample_project/requirements.txt"
+      },
+      "result": {
+        "path": "data/sample_project/requirements.txt",
+        "dependencies": [
+          {
+            "name": "requests",
+            "version": "2.32.3",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "numpy",
+            "version": "2.1.3",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "PyQt5",
+            "version": "5.15.11",
+            "ecosystem": "pypi"
+          },
+          {
+            "name": "chardet",
+            "version": "5.2.0",
+            "ecosystem": "pypi"
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "금지 라이선스 banned GPL"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **금지** | GPL-2.0, GPL-3.0 (`-only`, `-or-later` 포함), AGPL-3.0, SSPL-1.0 | 사용할 수 없어요. 사내 도구라도 금지예요 |",
+          "score": 0.0481
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스]\n회사 업무 코드에 넣는 오픈소스는 아래 분류를 따라요.\n\n\n- 금지 라이선스의 라이브러리를 대신할 허용 라이선스 라이브러리가 있으면 그것을 써요.\n- 한 라이브러리가 GPL과 상용 라이선스를 함께 제공하는 경우(듀얼 라이선스), 회사가 상용 라이선스를 사지 않았다면 GPL로 보고 **금지**예요.",
+          "score": 0.0481
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "GPL-3.0",
+          "text": "[GPL-3.0]\n- 원문: https://spdx.org/licenses/GPL-3.0-only.html (`-or-later` 변형: https://spdx.org/licenses/GPL-3.0-or-later.html)\n- 성격: 강한 카피레프트\n- 조건: GPL 코드를 포함하거나 연결한 프로그램을 배포하면 전체 소스를 GPL로 공개해야 해요.\n- 사내 정책상 **금지**예요. 사내 도구도 예외가 아니에요.",
+          "score": 0.0423
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "AGPL-3.0",
+          "text": "[AGPL-3.0]\n- 원문: https://spdx.org/licenses/AGPL-3.0-only.html\n- 성격: 강한 카피레프트, 네트워크 조항 포함\n- 조건: GPL 조건에 더해, 네트워크로 서비스만 제공해도 사용자에게 소스를 제공해야 해요.\n- 사내 정책상 **금지**예요.",
+          "score": 0.041
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "2.2 금지",
+          "text": "[2.2 금지]\n- **개인용(비상업용)으로만 무료인 상용 프로그램을 회사 업무 PC에서 쓰는 것.** 예: 개인용 무료 에디션, 가정용 에디션. 회사에서 쓰려면 기업용 라이선스를 사야 해요.\n- 평가판 기간이 끝난 상용 프로그램을 계속 쓰는 것\n- 출처를 확인할 수 없는 설치 파일",
+          "score": 0.0393
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "requests",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "requests",
+        "ecosystem": "pypi",
+        "spdx": "Apache-2.0",
+        "policy_class": "allowed",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "numpy",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "numpy",
+        "ecosystem": "pypi",
+        "spdx": "BSD-3-Clause",
+        "policy_class": "allowed",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "PyQt5",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "PyQt5",
+        "ecosystem": "pypi",
+        "spdx": "GPL-3.0-only",
+        "policy_class": "banned",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "chardet",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "chardet",
+        "ecosystem": "pypi",
+        "spdx": "LGPL-2.1-or-later",
+        "policy_class": "needs_approval",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "네, **금지 라이선스가 있어요!**\n\n## 🚫 금지 (사용 불가)\n- **PyQt5** (5.15.11): GPL-3.0-only\n  - 회사 정책상 GPL-3.0은 **금지**예요 (data/policy/company_sw_policy.md 3장)\n  - 사내 도구라도 예외가 아니에요\n\n## ⚠️ 승인 필요\n- **chardet** (5.2.0): LGPL-2.1-or-later\n  - 법무팀 승인이 필요해요\n\n## ✅ 허용\n- **requests** (2.32.3): Apache-2.0\n- **numpy** (2.1.3): BSD-3-Clause\n\n**PyQt5는 GPL-3.0 라이선스라서 회사에서 쓸 수 없어요.** 대신 허용 라이선스를 가진 대안을 찾아보세요:\n- **PySide6** (Qt for Python, LGPL/상용 듀얼 라이선스 - 회사가 상용 라이선스를 구매하거나 LGPL 조건 준수)\n- **Tkinter** (Python 기본 내장, PSF 라이선스)\n- **wxPython** (wxWindows 라이선스, LGPL 유사)\n\nchardet도 법무팀 승인을 받아야 써요.",
+    "items": [
+      {
+        "name": "PyQt5",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "GPL-3.0-only 라이선스로 회사 정책상 금지"
+      },
+      {
+        "name": "chardet",
+        "kind": "program",
+        "status": "on_hold",
+        "hold_reason": "observing",
+        "detail": "LGPL-2.1-or-later 라이선스로 법무팀 승인 필요"
+      },
+      {
+        "name": "requests",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "Apache-2.0 라이선스로 허용"
+      },
+      {
+        "name": "numpy",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "BSD-3-Clause 라이선스로 허용"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "3. 오픈소스 라이선스"
+      },
+      {
+        "path": "data/licenses/license_summaries.md",
+        "section": "GPL-3.0"
+      },
+      {
+        "path": "data/sample_project/requirements.txt",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 35.461
+}

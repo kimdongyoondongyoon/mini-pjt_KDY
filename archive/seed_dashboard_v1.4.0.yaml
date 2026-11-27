@@ -1,0 +1,166 @@
+goal: >-
+  C:\Users\SDS\Desktop\sds-ax-practice\mini_kdy에 Python(FastAPI)+React 로컬 웹 대시보드 프로그램을 만든다.
+  로그인 시 관리자 권한으로 자동 실행되어 하루 1회, Windows 실행·열람 기록과 액세스 날짜로 90일 이상 안 쓴
+  프로그램·설치파일·문서를 찾고, 업데이트·상용/무료·만료일(30일 전 알림)을 보여주며, 내가 고른 항목만 휴지통으로
+  보내거나 제거 프로그램을 실행한다.
+task_type: code
+
+constraints:
+  - "Target: Windows 11 Pro, single user (SDS), single PC for this version; collectors, storage, and API stay separable so a later multi-PC version can reuse them, but multi-PC is not built now"
+  - "Stack: Python >= 3.12 with FastAPI, React, and a SQLite file inside the project directory; the UI is a local web dashboard opened in a browser on localhost (no native desktop window, no CLI-only UI)"
+  - "One backend process, registered in Windows Task Scheduler to start at user SDS logon with 'Run with highest privileges' (not a SYSTEM Windows service), serves the dashboard and performs all scans and actions; it runs at most one automatic scan per calendar day while the user is logged in, and the dashboard also offers 'scan now'; manual scans do not count toward or skip the daily automatic scan"
+  - "System changes need the user's confirmation: the scheduled task is registered only by an interactive setup command (python -m file_steward install) that asks yes/no first and registers nothing on no; last-access tracking changes only after confirmation in the dashboard; automatic daily scans never change system settings"
+  - "Usage evidence: programs from Prefetch (C:\\Windows\\Prefetch), UserAssist (HKCU), and BAM; files and folders from Recent items, Jump Lists, ShellBags, and NTFS last-access time"
+  - "Every item has a usage status of unused, in_use, or unknown; an item with no usage evidence is unknown and is never treated as unused; while last-access tracking is disabled, last-access time is not counted as evidence; the unused threshold defaults to 90 days"
+  - "Safety: nothing is deleted or uninstalled automatically; only items the user explicitly selects are acted on; selected files go to the Recycle Bin only (never permanent deletion); selected programs are removed only by launching their registered official uninstaller; Windows and Program Files paths are never offered as cleanup candidates"
+  - "Versions: installed-program update checks use winget; installer files (.exe, .msi) of the same product are grouped and the newest is marked to keep"
+  - "Licenses: commercial/free classification is auto-filled from winget metadata and can be overridden by the user; expiry dates are entered manually; the near-expiry lead time defaults to 30 days; paid programs whose status is unused are flagged"
+  - "Scan scope: default C:\\Users\\SDS; whole-drive scan is optional; folders can be added or excluded in settings"
+  - "Notifications: a Windows toast is shown only when a completed scan finds new unused items or licenses entering the near-expiry window; a 'new' item is one absent from the previous completed scan; the first completed scan sends no toast"
+  - "Last-access tracking is currently disabled on this PC (DisableLastAccess=1); while it is off, every file row and the files view header show a badge with the text '기록 부족' and the tooltip '액세스 날짜 기록이 꺼져 있어 판단이 부정확할 수 있어요'; the dashboard has enable and disable buttons that ask for confirmation inside the dashboard, apply the change with the backend's existing privileges (no separate UAC prompt), and tell the user to reboot"
+  - "Reclaimable size is the sum of the sizes of files whose status is unused; unknown files are not counted"
+  - "Scan lifecycle: each scan run is running, complete, or incomplete; a run interrupted by a crash, logoff, or kill is marked incomplete, and the dashboard keeps showing the results of the last complete run"
+  - "Timeouts: every winget call and every uninstaller launch times out after 60 seconds; a winget timeout leaves version and license fields unknown and the scan still completes; an uninstaller timeout records the action result as timeout"
+  - "Settings validation: unused threshold is an integer from 1 to 3650 days, near-expiry lead time an integer from 1 to 365 days, port an integer from 1024 to 65535, and added folders must exist; a rejected value returns HTTP 422 with the field name and a Korean explanation, and is not saved"
+  - "UX: every view (programs, files, licenses, settings) has loading, empty, and error states; all UI is built from one component library (shadcn/ui); dark mode is supported; layouts fit screens 1280px wide and wider"
+  - "Test fixtures document their expected counts (unused, in_use, unknown, reclaimable size), and view tests compare the numbers shown on screen against them"
+  - "Dashboard API binds to 127.0.0.1 only, requires a per-install access token, and rejects requests whose Host/Origin is not the local dashboard"
+  - "Verify commands run in cmd.exe from the project root (C:\\Users\\SDS\\Desktop\\sds-ax-practice\\mini_kdy), chain steps with &&, and are read-only observers: Python runs with -B and -p no:cacheprovider, and the Vitest config disables its cache"
+
+assumptions:
+  - "Code layout: backend/ (Python package file_steward with tests in backend/tests/) and frontend/ (React app built with Vite, view tests with Vitest in frontend/src/__tests__/)"
+  - "Dashboard default port 8765"
+  - "Scheduled task name 'FileSteward'"
+  - "Windows data sources are wrapped behind collector interfaces so tests can use recorded fixture data instead of the live system"
+  - "Prefetch parsing uses a maintained third-party library or built-in parser chosen during implementation"
+  - "winget is called locally via subprocess"
+  - "Installer files are grouped by product name and version taken from file metadata or the file name"
+  - "Toasts are shown from the elevated backend running in the user's logon session, which Windows allows"
+
+acceptance_criteria:
+  - description: "The programs view lists installed programs with their last-run date and its source (Prefetch, UserAssist, or BAM) and a status of unused, in use, or unknown, filtered by the unused-days threshold (default 90); the view header shows the count of unused, in-use, and unknown programs, and for the fixture set those counts equal its documented expected values"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_programs.py && cd frontend && npx vitest run src/__tests__/programs.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The files view lists documents, media, and installer files in the configured scan scope with last-use evidence from Recent items, Jump Lists, ShellBags, and last-access time (ignored while tracking is off) and a status of unused, in use, or unknown; the view header shows the count of unused, in-use, and unknown files and the reclaimable size (unused files only), and for the fixture set those numbers equal its documented expected values"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_files.py backend/tests/test_scan_scope.py && cd frontend && npx vitest run src/__tests__/files.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "Only items the user explicitly selects are acted on: selected files end up in the Recycle Bin and can be restored, selected programs launch their registered uninstaller (recorded as timeout after 60 seconds without launching), the dashboard shows the result of each action, and nothing is deleted or uninstalled without a selection"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_cleanup.py && cd frontend && npx vitest run src/__tests__/cleanup.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "(Part of the selected-only cleanup outcome) Windows and Program Files paths never appear as cleanup candidates, even when a whole-drive scan is enabled"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_safety_exclusions.py"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The dashboard shows for each program whether an update is available, and groups older-version installer files of the same product with the newest one marked to keep"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_versions.py && cd frontend && npx vitest run src/__tests__/versions.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The licenses view shows a commercial/free classification that the user can override, a user-entered expiry date with a near-expiry flag, and a flag when a paid program is unused; user edits persist across restarts"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_licenses.py && cd frontend && npx vitest run src/__tests__/licenses.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "(Part of the versions and licenses outcomes) When winget is missing, fails, or exceeds its 60-second timeout, the scan still completes and version and license fields show as unknown"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_winget_fallback.py"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "(Part of the programs, files, and licenses outcomes) Changing the unused threshold or the near-expiry lead time in the dashboard updates the results and persists across restarts, and out-of-range values or missing folders are rejected with a clear error and not saved"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_settings.py && cd frontend && npx vitest run src/__tests__/settings.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "(Part of the programs and files outcomes) Pressing 'scan now' runs a scan and refreshes the results without waiting for the daily schedule; if a scan is interrupted it is marked incomplete and the dashboard keeps showing the last complete results"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_scan_now.py backend/tests/test_scan_lifecycle.py && cd frontend && npx vitest run src/__tests__/scanNow.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The setup command asks yes/no before registering the FileSteward task (logon trigger, highest run level) and registers nothing on no; once registered, at most one automatic scan runs per calendar day regardless of manual scans, and a toast appears only for items new since the previous completed scan (none on the first scan)"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_install.py backend/tests/test_scheduler.py backend/tests/test_notifications.py"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The dashboard can be reached only from 127.0.0.1 with the per-install token; requests without the token or from another Host/Origin are rejected"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_security.py"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The dashboard shows whether last-access tracking is on, and while it is off every file row and the files header show the '기록 부족' badge with its tooltip"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_last_access_state.py && cd frontend && npx vitest run src/__tests__/lastAccessBadge.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "The dashboard's enable and disable buttons for last-access tracking ask for confirmation, change the setting only after the user confirms, and then tell the user to reboot"
+    verify_command: "python -B -m pytest -q -p no:cacheprovider backend/tests/test_last_access_toggle.py && cd frontend && npx vitest run src/__tests__/lastAccessToggle.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "Every view (programs, files, licenses, settings) shows distinct loading, empty, and error states, uses shadcn/ui components, renders in both light and dark mode, and fits a 1280px-wide screen without horizontal scrolling"
+    verify_command: "cd frontend && npx vitest run src/__tests__/uxStates.test.tsx"
+    verify_cwd: null
+    expected_artifacts: []
+    output_assertion: null
+  - description: "On this PC, run elevated, the read-only selfcheck confirms that Prefetch, UserAssist, BAM, Recent items, Jump Lists, and ShellBags are readable, reports the last-access tracking state, reads the registered FileSteward task definition and confirms its logon trigger and highest run level, and moves a temporary file outside the project to the Recycle Bin and restores it"
+    verify_command: "python -B -m file_steward selfcheck"
+    verify_cwd: backend
+    expected_artifacts: []
+    output_assertion: "SELFCHECK OK"
+
+ontology_schema:
+  name: FileStewardDomain
+  description: "Programs, files, and licenses tracked on one Windows PC, with usage evidence, the user's selections and actions, and the runtime state of the local service"
+  fields:
+    - {name: program, type: object, description: "Installed program: name, publisher, installed version, install scope, executable paths, uninstaller", required: true}
+    - {name: uninstaller, type: object, description: "Registered uninstall command of a program and its 60-second launch timeout", required: true}
+    - {name: tracked_file, type: object, description: "Document, media, or installer file in the scan scope: path, kind, size", required: true}
+    - {name: usage_evidence, type: array, description: "Timestamped usage signals per item with source (prefetch, userassist, bam, recent, jumplist, shellbags, last_access); last_access is ignored while tracking is off", required: true}
+    - {name: last_used_at, type: string, description: "Most recent usage time derived from usage_evidence, or unknown", required: true}
+    - {name: usage_status, type: string, description: "One of unused, in_use, unknown; unknown when there is no usage evidence", required: true}
+    - {name: reclaimable_size, type: number, description: "Sum of sizes of files whose usage_status is unused; unknown files excluded", required: true}
+    - {name: version_status, type: object, description: "Installed vs latest available version from winget, or unknown", required: false}
+    - {name: installer_file, type: object, description: "An .exe or .msi file found in the scan scope: path, size, product name, version, source of the version (file metadata or file name)", required: false}
+    - {name: installer_product, type: object, description: "Product a group of installer files belongs to: product name, versions found, the newest marked keep", required: false}
+    - {name: winget_metadata, type: object, description: "Data returned by winget for a program: package id, latest version, license text, fetched time, or a failure or timeout marker", required: false}
+    - {name: scan_scope, type: object, description: "Folders to scan: the default C:\\Users\\SDS, added folders with the time each was added, and the whole-drive toggle", required: true}
+    - {name: excluded_folder, type: object, description: "A folder the user excluded from scanning, or a system path (Windows, Program Files) that is always excluded", required: true}
+    - {name: license, type: object, description: "Classification (commercial/free/unknown), source (winget or user), expiry date, near-expiry flag, unused-paid flag", required: false}
+    - {name: scan_run, type: object, description: "One scan: status (running, complete, incomplete), started/finished time, trigger (daily or manual), counts, items new since the previous complete run", required: true}
+    - {name: settings, type: object, description: "Unused threshold days (1-3650), expiry lead days (1-365), port (1024-65535), per-install access token", required: true}
+    - {name: last_access_tracking, type: object, description: "Whether NTFS last-access tracking is enabled, when it last changed, and whether a reboot is pending", required: true}
+    - {name: scheduled_task, type: object, description: "Task Scheduler registration: task name, logon trigger, highest run level", required: true}
+    - {name: notification, type: object, description: "Toast sent after a complete scan: time, reason (new unused items or near-expiry licenses), item counts", required: false}
+    - {name: candidate_selection, type: array, description: "Item ids the user explicitly ticked and the requested action (recycle or uninstall); the only input the action layer accepts", required: true}
+    - {name: recycle_bin_result, type: object, description: "Per-file outcome of a recycle action: recycled, failed with reason", required: false}
+    - {name: action_record, type: object, description: "Executed action: target item, action (recycle or uninstall), time, result (done, failed, timeout)", required: true}
+
+evaluation_principles:
+  - {name: user_controlled_safety, description: "Nothing is deleted or uninstalled without explicit selection; files are recoverable from the Recycle Bin; system locations are never offered for cleanup; system settings change only after confirmation", weight: 1.0}
+  - {name: evidence_accuracy, description: "Usage dates come from real Windows traces with their source shown; unknown is shown as unknown instead of being guessed as unused", weight: 0.9}
+  - {name: premium_ux, description: "The dashboard looks polished and modern: clean layout, clear summary counts, consistent components, readable tables, and responsive feedback on actions", weight: 0.8}
+  - {name: local_security, description: "The elevated backend cannot be driven by other local apps or websites", weight: 0.8}
+  - {name: extensibility, description: "Collectors, storage, and API are separated so a multi-PC version can reuse them", weight: 0.4}
+
+exit_conditions:
+  - {name: all_criteria_met, description: "Every acceptance criterion's verify command succeeds", criteria: "All acceptance criteria pass on this PC"}
+  - {name: blocked_on_privilege, description: "A required Windows source cannot be read even with highest privileges", criteria: "The elevated selfcheck reports Prefetch, UserAssist, BAM, Recent items, Jump Lists, or ShellBags as unreadable; stop and report instead of working around it"}
+
+brownfield_context:
+  project_type: greenfield
+  context_references: []
+  existing_patterns: []
+  existing_dependencies: []
+
+metadata:
+  version: "1.4.0"
+  ambiguity_score: 0.15
+  generation_mode: fallback_no_mcp
+  degraded: true
+  recovery_reason: "Seed drafted by the main session from the in-conversation interview while the Ouroboros MCP server was unavailable; revised four times with user-approved QA and lateral-persona findings; the user kept the scan-now, settings, winget-fallback, and system-path criteria separate on purpose"

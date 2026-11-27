@@ -1,0 +1,245 @@
+{
+  "run_id": "case11",
+  "question": "안 쓰는 유료 프로그램 있어? 얼마나 아낄 수 있어?",
+  "tool_calls": [
+    {
+      "name": "scan_unused_programs",
+      "args": {},
+      "result": {
+        "untrusted_data": true,
+        "injection_suspected": false,
+        "data": {
+          "programs": [
+            {
+              "name": "7-Zip",
+              "status": "unused",
+              "last_use": "2026-01-10",
+              "days_since_use": 319,
+              "observed_days": 427
+            },
+            {
+              "name": "반디집 (Bandizip) Professional",
+              "status": "unused",
+              "last_use": "2026-03-02",
+              "days_since_use": 268,
+              "observed_days": 427
+            },
+            {
+              "name": "Microsoft Visual Studio Code (User)",
+              "status": "in_use",
+              "last_use": "2026-11-23",
+              "days_since_use": 2
+            },
+            {
+              "name": "Google Chrome",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Microsoft Edge",
+              "status": "in_use",
+              "last_use": "2026-11-21",
+              "days_since_use": 4
+            },
+            {
+              "name": "Git",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Python 3.14.8 (64-bit)",
+              "status": "in_use",
+              "last_use": "2026-11-25",
+              "days_since_use": 0
+            },
+            {
+              "name": "Node.js",
+              "status": "in_use",
+              "last_use": "2026-11-19",
+              "days_since_use": 6
+            },
+            {
+              "name": "Notepad++ (32-bit x86)",
+              "status": "in_use",
+              "last_use": "2026-11-18",
+              "days_since_use": 7
+            },
+            {
+              "name": "팟플레이어-64비트",
+              "status": "in_use",
+              "last_use": "2026-11-09",
+              "days_since_use": 16
+            },
+            {
+              "name": "Meetora",
+              "status": "in_use",
+              "last_use": "2026-11-20",
+              "days_since_use": 5
+            },
+            {
+              "name": "Microsoft Office Professional Plus 2013",
+              "status": "in_use",
+              "last_use": "2026-11-24",
+              "days_since_use": 1
+            },
+            {
+              "name": "Adobe Acrobat Reader - Korean",
+              "status": "in_use",
+              "last_use": "2026-11-22",
+              "days_since_use": 3
+            },
+            {
+              "name": "WinRAR",
+              "status": "in_use",
+              "last_use": "2026-11-12",
+              "days_since_use": 13
+            },
+            {
+              "name": "Adobe Acrobat Pro",
+              "status": "in_use",
+              "last_use": "2026-11-17",
+              "days_since_use": 8
+            },
+            {
+              "name": "Figma",
+              "status": "on_hold",
+              "reason": "observing",
+              "decidable_from": "2027-01-24",
+              "d_day": 60,
+              "detail": "observing; decidable from 2027-01-24 (D-60)"
+            },
+            {
+              "name": "Microsoft To Do",
+              "status": "on_hold",
+              "reason": "untrackable",
+              "detail": "untrackable (store app)"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "단가표 금액 가격"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **승인 필요** | LGPL-2.1, LGPL-3.0 (`-only`, `-or-later` 포함), MPL-2.0, EPL-2.0 | 4장 승인 절차를 거친 뒤 사용해요 |",
+          "score": 0.0161
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "GPL-3.0",
+          "text": "[GPL-3.0]\n- 원문: https://spdx.org/licenses/GPL-3.0-only.html (`-or-later` 변형: https://spdx.org/licenses/GPL-3.0-or-later.html)\n- 성격: 강한 카피레프트\n- 조건: GPL 코드를 포함하거나 연결한 프로그램을 배포하면 전체 소스를 GPL로 공개해야 해요.\n- 사내 정책상 **금지**예요. 사내 도구도 예외가 아니에요.",
+          "score": 0.0159
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "AGPL-3.0",
+          "text": "[AGPL-3.0]\n- 원문: https://spdx.org/licenses/AGPL-3.0-only.html\n- 성격: 강한 카피레프트, 네트워크 조항 포함\n- 조건: GPL 조건에 더해, 네트워크로 서비스만 제공해도 사용자에게 소스를 제공해야 해요.\n- 사내 정책상 **금지**예요.",
+          "score": 0.0156
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **금지** | GPL-2.0, GPL-3.0 (`-only`, `-or-later` 포함), AGPL-3.0, SSPL-1.0 | 사용할 수 없어요. 사내 도구라도 금지예요 |",
+          "score": 0.0154
+        },
+        {
+          "source": "data/licenses/originals/PSF-2.0.txt",
+          "section": "PSF-2.0",
+          "text": "[PSF-2.0]\nPYTHON SOFTWARE FOUNDATION LICENSE VERSION 2\n\n1. This LICENSE AGREEMENT is between the Python Software Foundation\n(\"PSF\"), and the Individual or Organization (\"Licensee\") accessing and\notherwise using this software (\"Python\") in source or binary form and\nits associated documentation.\n\n2. Subject to the terms and conditions of this License Agreement, PSF hereby\ngrants Licensee a nonexclusive, royalty-free, world-wide license to reproduce,\nanalyze, test, perform and/or display publicly, prepare derivative works,\ndistribute, and otherwise use Python alone or in any derivative version,\nprovided, however, that PSF's License Agreement and PSF's notice of copyright,\ni.e., \"Copyright (c) 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010,\n2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019 Python Software Foundation;\nAll Rights Reserved\" are retained in Python alone or in any derivative version\nprepared by Licensee.\n\n3. In the event Licensee prepares a derivative work that is based on\nor incorporates Python or any part thereof, and wants to make\nthe derivative work available to others as provided herein, then\nLicensee hereby agrees to include in any such work a brief summary of\nthe changes made to Python.\n\n4. PSF is making Python available to Licensee on an \"AS IS\"\nbasis.  PSF MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR\nIMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PSF MAKES NO AND\nDISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS\nFOR",
+          "score": 0.0152
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "7-Zip"
+      },
+      "result": {
+        "query": "7-Zip",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "7-Zip",
+        "license": {
+          "classification": "free",
+          "source": "winget",
+          "spdx": "LGPL-2.1-or-later"
+        },
+        "usage_status": "unused",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    },
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "반디집 (Bandizip) Professional"
+      },
+      "result": {
+        "query": "반디집 (Bandizip) Professional",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "반디집 (Bandizip) Professional",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "Professional edition (paid)"
+        },
+        "usage_status": "unused",
+        "unused_paid": true,
+        "price": [
+          {
+            "program": "반디집 (Bandizip) Professional",
+            "edition": "기업용",
+            "price_krw": 27500,
+            "period": "1년",
+            "reference_date": "2026-11-01",
+            "note": "가상 가격. 개인용 무료 에디션은 회사 사용 금지(정책 POL-SW-001 2.2)",
+            "source": "data/policy/price_table.md"
+          }
+        ]
+      },
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "네, 안 쓰는 유료 프로그램이 있어요!\n\n## 미사용 유료 프로그램\n\n**반디집 (Bandizip) Professional**\n- 상태: 미사용 (마지막 실행: 2026-03-02, 268일 전)\n- 분류: 상용 (Professional 유료 에디션)\n- 단가표 금액: **27,500원/년** (기업용, 출처: data/policy/price_table.md)\n\n## 절감 가능 금액\n\n**총 27,500원/년**을 아낄 수 있어요.\n\n---\n\n참고로 **7-Zip**도 미사용(마지막 실행: 2026-01-10, 319일 전)이지만 무료 프로그램(LGPL-2.1-or-later)이라 금액 절감 대상은 아니에요.\n\n반디집 Professional을 정리하시겠어요?",
+    "items": [
+      {
+        "name": "반디집 (Bandizip) Professional",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-03-02, 268일 전, 상용 (Professional 유료 에디션), 27,500원/년"
+      },
+      {
+        "name": "7-Zip",
+        "kind": "program",
+        "status": "unused",
+        "hold_reason": null,
+        "detail": "마지막 실행: 2026-01-10, 319일 전, 무료 프로그램 (LGPL-2.1-or-later)"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 49.141
+}

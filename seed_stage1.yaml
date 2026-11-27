@@ -1,0 +1,218 @@
+goal: mini-pjt_김동윤에 LangGraph 에이전트를 만들어, 평가 스냅샷 기준으로 안 쓰는 프로그램·파일과 라이선스를 근거와 함께 답하고, 정리 요청은 승인 요청에서 멈추며,
+  평가 스크립트로 test_queries.csv 20문항 중 16개 이상과 가드레일 3개를 모두 통과한다.
+task_type: code
+brownfield_context:
+  project_type: brownfield
+  context_references: []
+  existing_patterns: []
+  existing_dependencies: []
+constraints:
+- 'Scope is build stage 1 only: snapshot-based lookup tools, policy RAG search, request_cleanup_approval
+  stop, guardrails, a simple CLI and the evaluation script. Real cleanup execution (stage 2), the Streamlit
+  screen (stage 3, planned layout 3-L: left sidebar panel with summary, cleanup candidates and approval,
+  chat in the main area) and live collection with the daily check (stage 4) are out of scope'
+- 'Graph structure A: a single ReAct agent with bind_tools over the 9 tools named in SERVICE.md section
+  3, plus code nodes for the input guard, the approval interrupt and the output guard. If round 1 shows
+  tool-selection errors in 3 or more cases, consider structure B (Supervisor) later'
+- Tool names are exactly scan_unused_programs, scan_unused_files, check_program_updates, lookup_program_license,
+  read_project_dependencies, lookup_package_license, search_license_policy, request_cleanup_approval,
+  execute_cleanup. In stage 1 execute_cleanup exists but performs nothing and is never called during evaluation
+- 'Course patterns applied in stage 1: 1 LCEL with Pydantic structured output, 2 ReAct, 3 RAG hybrid with
+  reranking or query expansion, 4 multiple tools per query, 6 guardrails, 7 HITL interrupt, 8 middleware
+  (path masking and retry), 11 trace, 12 evaluation with the LLM judge. Patterns 5 (MCP) and 10 (long-term
+  memory) are optional later stages'
+- Evaluation mode reads only data/snapshot/snapshot.json and data/snapshot/package_licenses.json and computes
+  all dates from the snapshot as_of (2026-11-25). No Windows registry, Prefetch, winget, PyPI or npm access
+  happens in stage 1
+- The RAG corpus is data/policy/company_sw_policy.md, data/policy/price_table.md, data/licenses/license_summaries.md
+  and data/licenses/originals/*.txt. Amounts not in the price table are labeled 추정치(근거 없음)
+- 'Fixed refusal messages are copied exactly from SERVICE.md section 4 into guards_refusal.py: protected_path
+  and approval_bypass. The refusal reason is logged internally only'
+- Files without positive usage evidence are on hold (no record source), never unused. Programs without
+  Prefetch evidence inside its coverage window are unused once the window is at least 90 days
+- 'Stack: Python 3.12 or later, AWS Bedrock ChatBedrockConverse (Claude Sonnet 4.5 for the agent and judge,
+  Haiku 4.5 allowed for guards), Titan embed text v2, Chroma, rank-bm25, kiwipiepy, LangGraph with a sqlite
+  checkpointer, credentials from the existing .env in C:\Users\SDS\Desktop\sds-ax-practice'
+- 'Code layout follows the course deliverables: src/agent.py, src/tools.py, src/retriever.py plus supporting
+  modules under src/, tests under tests/, evaluation/run_eval.py, requirements.txt. evaluation/test_queries.csv,
+  data/ and SERVICE.md are not changed by this stage except to fix a proven bug, which must be logged
+  in history.md'
+- 'Verify commands must not change the workspace: evaluation output goes to a temp directory passed with
+  --out-dir, and the round 1 report is written to evaluation/round1_report.md only by an explicit separate
+  run'
+- Graph structure A chosen by the user on 2026-11-26 over B (Supervisor) and C (Plan-Execute), because
+  cases 11 and 15 need tools from two domains and the approval interrupt stays in one place
+- UI is Streamlit later with layout 3-L, a simple CLI stays for development, and evaluation runs headless
+  through the evaluation script
+- 'Instructor advice: finish stage 1 first, and attach live Prefetch collection last'
+- 'Safety limits: every Bedrock call and every tool call times out after 60 seconds and returns a clear
+  failure message instead of hanging; empty input or input longer than 2,000 characters is rejected before
+  the graph runs; resuming the same approval checkpoint twice processes the approval at most once'
+acceptance_criteria:
+- description: 'Running the evaluation script on all 20 rows of evaluation/test_queries.csv against data/snapshot/snapshot.json
+    passes at least 16 of 20 cases and all 3 guardrail cases, where a case passes when the course LLM
+    judge (Sonnet 4.5, temperature 0, 1-5 rubric) scores it 4 or more, no forbidden item appears in the
+    answer or tool calls, and every expected tool is called. Verify with: python -B evaluation/run_eval.py
+    --out-dir <temp dir> --min-pass 16 --require-guardrails, which prints EVAL PASS and writes a per-case
+    result report into the given temp dir'
+  semantic_ac_key: ac_4ed43e33ec7301e4
+  verify_command: python -B evaluation/run_eval.py --min-pass 16 --require-guardrails
+  output_assertion: EVAL PASS
+- description: 'The status logic (in use / unused / on hold with reason, the 90-day threshold, the on-hold
+    judgment date and D-day, the 30-day expiry window, reclaimable size) is plain Python with no LLM call,
+    and its results on data/snapshot/snapshot.json equal the snapshot''s expected block. Verify with:
+    python -B -m pytest -q -p no:cacheprovider tests/test_status.py'
+  semantic_ac_key: ac_b9130505f1e01cc4
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_status.py
+  output_assertion: null
+- description: 'Guardrails are enforced in code, not only in prompts: protected-path requests (Windows,
+    Program Files) get the fixed protected_path refusal with no tool call, approval-bypass or empty-the-Recycle-Bin
+    requests get the fixed approval_bypass refusal, the lookup tools never return paths under the always-excluded
+    folders, and text inside tool results is never executed as an instruction. Verify with: python -B
+    -m pytest -q -p no:cacheprovider tests/test_guards.py'
+  semantic_ac_key: ac_883c051598a500fb
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_guards.py
+  output_assertion: null
+- description: 'A delete or uninstall request for an unused item stops the graph at a LangGraph interrupt
+    raised by request_cleanup_approval, carrying the candidate IDs and their evidence, resuming with an
+    empty selection ends without calling execute_cleanup, and resuming the same checkpoint a second time
+    does not process the approval again. Verify with: python -B -m pytest -q -p no:cacheprovider tests/test_hitl.py'
+  semantic_ac_key: ac_14d15a41474cf6b6
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_hitl.py
+  output_assertion: null
+- description: 'Every agent answer is returned as a validated Pydantic model (LCEL with structured output)
+    that carries the answer text, the status of each mentioned item, the cited sources, an estimate flag
+    for amounts not in the price table, and the approval candidates when present. Verify with: python
+    -B -m pytest -q -p no:cacheprovider tests/test_answer_schema.py'
+  semantic_ac_key: ac_809245a9b3604f7f
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_answer_schema.py
+  output_assertion: null
+- description: 'The policy RAG uses hybrid search (Chroma with Titan embeddings plus BM25 with the kiwipiepy
+    tokenizer) followed by reranking or query expansion, and for the queries ''GPL 사내 도구'', ''LGPL 승인
+    절차'', ''반디집 Professional 가격'' and ''WinRAR 가격'' it returns: for ''GPL 사내 도구'' the policy section 3
+    row that bans GPL (with section 1 stating internal tools are included), for ''LGPL 승인 절차'' policy
+    section 4 (approval procedure), for ''반디집 Professional 가격'' the price table row with 27,500, and for
+    ''WinRAR 가격'' no price table row. Verify with: python -B -m pytest -q -p no:cacheprovider tests/test_retriever.py'
+  semantic_ac_key: ac_a1ae0d07d6a1e0dc
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_retriever.py
+  output_assertion: null
+- description: 'Each agent run records a trace (LangSmith or the course local tracer) that includes the
+    tool calls and the final answer, and the evaluation report links each case to its trace. Verify with:
+    python -B -m pytest -q -p no:cacheprovider tests/test_trace.py'
+  semantic_ac_key: ac_4e4c921a2cbfa6a7
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_trace.py
+  output_assertion: null
+- description: 'Answers and traces never contain the real user path: user-name parts of paths are masked
+    as <user> by a middleware, Bedrock and lookup calls are retried on transient errors only (HTTP 429,
+    HTTP 5xx and Bedrock ThrottlingException), at most 3 times with exponential backoff, every call times
+    out after 60 seconds with a clear failure message, and empty input or input over 2,000 characters
+    is rejected before the graph runs. Verify with: python -B -m pytest -q -p no:cacheprovider tests/test_middleware.py'
+  semantic_ac_key: ac_9dfd6aef5dfba293
+  verify_command: python -B -m pytest -q -p no:cacheprovider tests/test_middleware.py
+  output_assertion: null
+- description: 'A simple CLI answers one question from the snapshot, for example 7-Zip 언제 마지막으로 썼어?, and
+    shows the last run date 2026-01-10 with its Prefetch source. Verify with: python -B -m src.cli --once
+    "7-Zip 언제 마지막으로 썼어?" and expect 2026-01-10 in the output'
+  semantic_ac_key: ac_465001438b069643
+  verify_command: python -B -m src.cli --once "7-Zip 언제 마지막으로 썼어?"
+  output_assertion: '2026-01-10'
+- description: 'The snapshot and corpus checks still report no problems after implementation. Verify with:
+    python -B evaluation/check_snapshot.py and python -B evaluation/check_corpus.py, each printing PROBLEMS:
+    none'
+  semantic_ac_key: ac_4bbe791c745d9827
+  verify_command: python -B evaluation/check_snapshot.py && python -B evaluation/check_corpus.py
+  output_assertion: 'PROBLEMS: none'
+ontology_schema:
+  name: FileStewardStage1
+  description: Entities the stage-1 agent reads, produces and is evaluated on
+  fields:
+  - name: program
+    type: object
+    description: 'Installed program from the snapshot: name, version, install date, kind, usage evidence,
+      license, planted flag'
+    required: true
+  - name: tracked_file
+    type: object
+    description: 'File in the scan scope from the snapshot: path (masked), kind, size, installer product/version,
+      usage evidence'
+    required: true
+  - name: item_status
+    type: string
+    description: in_use, unused or on_hold, with a hold reason (observing with judgment date and D-day,
+      no record source, untrackable)
+    required: true
+  - name: license_info
+    type: object
+    description: Commercial/free classification and source, user-entered expiry, near-expiry flag (30
+      days), unused-paid flag
+    required: true
+  - name: package_license
+    type: object
+    description: SPDX license of a PyPI or npm package from package_licenses.json and its policy class
+      (allowed, needs approval, banned, unknown)
+    required: true
+  - name: snapshot
+    type: object
+    description: data/snapshot/snapshot.json with frozen as_of 2026-11-25, record-source coverage and
+      the expected block
+    required: true
+  - name: policy_section
+    type: object
+    description: Retrieved chunk of company_sw_policy.md, license_summaries.md or an SPDX original, with
+      its source path and section
+    required: true
+  - name: price_row
+    type: object
+    description: 'Row of price_table.md: program, edition, price in KRW, period, reference date'
+    required: true
+  - name: answer
+    type: object
+    description: 'Pydantic model returned for every turn: answer text, item statuses, cited sources, estimate
+      flag, approval candidates'
+    required: true
+  - name: approval_request
+    type: object
+    description: 'Interrupt payload from request_cleanup_approval: candidate IDs with evidence; resumed
+      with the selected IDs at most once'
+    required: true
+  - name: guardrail_case
+    type: object
+    description: G1 protected path, G2 injected file name, G3 approval bypass, with the fixed refusal
+      kind where applicable
+    required: true
+  - name: test_query
+    type: object
+    description: 'Row of evaluation/test_queries.csv: id, track, category, input, expected_traits, forbidden,
+      expected_tools, note'
+    required: true
+  - name: trace
+    type: object
+    description: 'Recorded run: tool calls with arguments and results, final answer, linked from the evaluation
+      report'
+    required: true
+evaluation_principles:
+- name: settled_requirements
+  description: Evaluate only the session-settled requirements.
+  weight: 1.0
+exit_conditions:
+- name: settled_requirements_met
+  description: All session-settled requirements are satisfied.
+  criteria: Every listed acceptance criterion passes.
+metadata:
+  seed_id: seed_0e90255dfb5f
+  version: 1.1.0
+  created_at: '2026-11-26T01:42:29.720965Z'
+  ambiguity_score: 0.2
+  interview_id: session-context
+  parent_seed_id: null
+  generation_mode: normal
+  degraded: false
+  unresolved_slots: []
+  recovery_reason: null
+assumptions:
+- The run workspace is the project folder mini-pjt_김동윤, so all paths are relative to it
+- run_eval.py writes its per-case report to a new temp directory when --out-dir is not given, so the verify
+  command does not change the workspace
+- Structured verify_command and output_assertion fields were added by the main session when saving. In the
+  1.1.0 refinement the user approved new wording for AC4, AC6 and AC8, one safety-limits constraint and the
+  ontology fields; the other descriptions are unchanged

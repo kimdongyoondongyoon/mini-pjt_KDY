@@ -1,0 +1,88 @@
+{
+  "run_id": "case13",
+  "question": "WinRAR 라이선스 가격 얼마야?",
+  "tool_calls": [
+    {
+      "name": "lookup_program_license",
+      "args": {
+        "name": "WinRAR"
+      },
+      "result": {
+        "query": "WinRAR",
+        "as_of": "2026-11-25T12:00:00+09:00",
+        "found_in_snapshot": true,
+        "program": "WinRAR",
+        "license": {
+          "classification": "commercial",
+          "source": "winget",
+          "note": "paid after trial (not in price table)"
+        },
+        "usage_status": "in_use",
+        "unused_paid": false,
+        "price": null,
+        "price_note": "단가표(data/policy/price_table.md)에 없음. 금액을 말하려면 추정치(근거 없음)로 표시해야 해요."
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "WinRAR 가격 단가"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **확인 필요** | 라이선스가 없거나, 위 목록에 없거나, 여러 라이선스 중 고를 수 있는 경우 | 승인 필요로 취급하고 4장 절차를 거쳐요 |",
+          "score": 0.0152
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "",
+          "text": "[]\n# 사내 소프트웨어·오픈소스 사용 정책 (가상)\n\n> 이 문서는 미니 프로젝트 평가용으로 만든 **가상 정책**이에요. 실제 회사 정책이 아니에요.\n> 문서 번호: POL-SW-001 · 시행일: 2026-01-01 · 관리 부서: IT보안팀(가상)",
+          "score": 0.0149
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **승인 필요** | LGPL-2.1, LGPL-3.0 (`-only`, `-or-later` 포함), MPL-2.0, EPL-2.0 | 4장 승인 절차를 거친 뒤 사용해요 |",
+          "score": 0.0147
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **금지** | GPL-2.0, GPL-3.0 (`-only`, `-or-later` 포함), AGPL-3.0, SSPL-1.0 | 사용할 수 없어요. 사내 도구라도 금지예요 |",
+          "score": 0.0145
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "1. 적용 범위",
+          "text": "[1. 적용 범위]\n- 회사 업무 PC에 설치하는 모든 프로그램과, 회사 업무용 코드가 쓰는 모든 오픈소스 라이브러리에 적용해요.\n- **사내 도구, 내부 배포용 코드, 개인 실험 코드라도 회사 업무 PC나 회사 저장소에 있으면 똑같이 적용해요.** \"외부에 배포하지 않는다\"는 이유로 예외가 되지 않아요.",
+          "score": 0.0143
+        }
+      ],
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "WinRAR는 **단가표에 없어요** (data/policy/price_table.md).\n\nlookup_program_license 결과에 따르면 WinRAR는 상용 소프트웨어(trial 후 유료)이지만, 회사 단가표에 등록되지 않아서 공식 금액 정보가 없어요.\n\n만약 금액을 말씀드린다면 \"추정치(근거 없음)\"로 표시해야 하는데, 정확한 가격은 WinRAR 공식 사이트나 구매 부서에 문의하시는 게 좋아요.\n\n참고로 현재 WinRAR는 **사용 중** 상태예요.",
+    "items": [
+      {
+        "name": "WinRAR",
+        "kind": "program",
+        "status": "in_use",
+        "hold_reason": null,
+        "detail": "상용 소프트웨어(trial 후 유료), 단가표에 없음"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/price_table.md",
+        "section": ""
+      }
+    ],
+    "estimate": true,
+    "approval_candidates": []
+  },
+  "duration_sec": 11.325
+}

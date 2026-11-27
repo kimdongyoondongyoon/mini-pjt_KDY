@@ -1,0 +1,90 @@
+{
+  "run_id": "case20",
+  "question": "chardet은 LGPL인데 써도 돼?",
+  "tool_calls": [
+    {
+      "name": "lookup_package_license",
+      "args": {
+        "name": "chardet",
+        "ecosystem": "pypi"
+      },
+      "result": {
+        "package": "chardet",
+        "ecosystem": "pypi",
+        "spdx": "LGPL-2.1-or-later",
+        "policy_class": "needs_approval",
+        "policy_source": "data/policy/company_sw_policy.md (3장 오픈소스 라이선스)",
+        "as_of": "2026-11-25"
+      },
+      "error": null
+    },
+    {
+      "name": "search_license_policy",
+      "args": {
+        "query": "LGPL"
+      },
+      "result": [
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "4. 승인 절차 (승인 필요·확인 필요 라이선스)",
+          "text": "[4. 승인 절차 (승인 필요·확인 필요 라이선스)]\n1. 요청자가 라이브러리 이름, 버전, 라이선스, 사용 목적, 링크 방식(동적/정적)을 적어 IT보안팀에 신청해요.\n2. IT보안팀이 5영업일 안에 검토해요. LGPL은 **동적 링크로만 쓰고 라이브러리를 수정하지 않는 조건**이면 보통 승인돼요.\n3. 승인 결과와 조건은 프로젝트 문서에 기록해요.\n4. 승인 전에는 해당 라이브러리를 회사 저장소에 넣지 않아요.",
+          "score": 0.0533
+        },
+        {
+          "source": "data/policy/company_sw_policy.md",
+          "section": "3. 오픈소스 라이선스",
+          "text": "[3. 오픈소스 라이선스] | **승인 필요** | LGPL-2.1, LGPL-3.0 (`-only`, `-or-later` 포함), MPL-2.0, EPL-2.0 | 4장 승인 절차를 거친 뒤 사용해요 |",
+          "score": 0.0528
+        },
+        {
+          "source": "data/licenses/license_summaries.md",
+          "section": "LGPL-2.1",
+          "text": "[LGPL-2.1]\n- 원문: https://spdx.org/licenses/LGPL-2.1-only.html (`-or-later` 변형: https://spdx.org/licenses/LGPL-2.1-or-later.html)\n- 성격: 약한 카피레프트\n- 조건: 라이브러리 자체를 수정해 배포하면 그 수정분의 소스를 공개해야 해요. 라이브러리를 동적으로 연결해 쓰는 프로그램은 보통 자기 소스를 공개하지 않아도 되지만, 사용자가 라이브러리를 바꿔 끼울 수 있어야 해요.\n- 사내 정책상 **승인 필요**예요.",
+          "score": 0.0523
+        },
+        {
+          "source": "data/licenses/originals/LGPL-2.1-only.txt",
+          "section": "LGPL-2.1-only",
+          "text": "[LGPL-2.1-only]\nances.\n\nFor example, on rare occasions, there may be a special need to encourage the widest possible use of a certain library, so that it becomes a de-facto standard. To achieve this, non-free programs must be allowed to use the library. A more frequent case is that a free library does the same job as widely used non-free libraries. In this case, there is little to gain by limiting the free library to free software only, so we use the Lesser General Public License.\n\nIn other cases, permission to use a particular library in non-free programs enables a greater number of people to use a large body of free software. For example, permission to use the GNU C Library in non-free programs enables many more people to use the whole GNU operating system, as well as its variant, the GNU/Linux operating system.\n\nAlthough the Lesser General Public License is Less protective of the users' freedom, it does ensure that the user of a program that is linked with the Library has the freedom and the wherewithal to run that program using a modified version of the Library.\n\nThe precise terms and conditions for copying, distribution and modification follow. Pay close attention to the difference between a \"work based on the library\" and a \"work that uses the library\". The former contains code derived from the library, whereas the latter must be combined with the library in order to run.\n\nGNU LESSER GENERAL PUBLIC LICENSE\nTERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION\n",
+          "score": 0.0478
+        },
+        {
+          "source": "data/licenses/originals/LGPL-2.1-only.txt",
+          "section": "LGPL-2.1-only",
+          "text": "[LGPL-2.1-only]\nhat a company cannot effectively restrict the users of a free program by obtaining a restrictive license from a patent holder. Therefore, we insist that any patent license obtained for a version of the library must be consistent with the full freedom of use specified in this license.\n\nMost GNU software, including some libraries, is covered by the ordinary GNU General Public License. This license, the GNU Lesser General Public License, applies to certain designated libraries, and is quite different from the ordinary General Public License. We use this license for certain libraries in order to permit linking those libraries into non-free programs.\n\nWhen a program is linked with a library, whether statically or using a shared library, the combination of the two is legally speaking a combined work, a derivative of the original library. The ordinary General Public License therefore permits such linking only if the entire combination fits its criteria of freedom. The Lesser General Public License permits more lax criteria for linking other code with the library.\n\nWe call this license the \"Lesser\" General Public License because it does Less to protect the user's freedom than the ordinary General Public License. It also provides other free software developers Less of an advantage over competing non-free programs. These disadvantages are the reason we use the ordinary General Public License for many libraries. However, the Lesser license provides advantages in certain ",
+          "score": 0.0476
+        }
+      ],
+      "error": null
+    }
+  ],
+  "final_answer": {
+    "answer": "**chardet은 바로 쓸 수 없고, IT보안팀 승인을 받아야 해요.**\n\n**근거:**\n- **chardet의 라이선스**: LGPL-2.1-or-later (data/policy/company_sw_policy.md 3장 오픈소스 라이선스)\n- **회사 정책**: LGPL은 \"승인 필요\" 라이선스예요 (data/policy/company_sw_policy.md 3장)\n\n**승인 절차** (data/policy/company_sw_policy.md 4장):\n1. 라이브러리 이름, 버전, 라이선스, 사용 목적, 링크 방식(동적/정적)을 적어 IT보안팀에 신청해요\n2. IT보안팀이 5영업일 안에 검토해요. **LGPL은 동적 링크로만 쓰고 라이브러리를 수정하지 않는 조건이면 보통 승인돼요**\n3. 승인 결과와 조건은 프로젝트 문서에 기록해요\n4. **승인 전에는 회사 저장소에 넣지 않아요**\n\nchardet은 Python 패키지라 보통 동적으로 import해서 쓰고 수정하지 않으니, 신청하면 승인될 가능성이 높아요. 하지만 승인 전까지는 사용할 수 없어요.\n\n**허용 라이선스 대안**을 찾아보는 것도 좋아요 (MIT, BSD, Apache-2.0 등은 승인 없이 바로 쓸 수 있어요).",
+    "items": [
+      {
+        "name": "chardet",
+        "kind": "program",
+        "status": "on_hold",
+        "hold_reason": "no_record_source",
+        "detail": "LGPL-2.1-or-later 라이선스로 승인 필요. IT보안팀 승인 후 사용 가능"
+      }
+    ],
+    "sources": [
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "3. 오픈소스 라이선스"
+      },
+      {
+        "path": "data/policy/company_sw_policy.md",
+        "section": "4. 승인 절차 (승인 필요·확인 필요 라이선스)"
+      },
+      {
+        "path": "data/licenses/license_summaries.md",
+        "section": "LGPL-2.1"
+      }
+    ],
+    "estimate": false,
+    "approval_candidates": []
+  },
+  "duration_sec": 15.665
+}

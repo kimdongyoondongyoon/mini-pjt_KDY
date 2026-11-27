@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="steward-token" content="{{TOKEN}}">
+  <title>SW 자산 관리 에이전트</title>
+  <meta name="description" content="업무 PC의 설치 프로그램을 실행 기록으로 사용 중·미사용·보류로 나누고, 라이선스를 회사 정책과 단가표로 확인하고, 승인한 항목만 정리하는 소프트웨어 자산 관리 에이전트">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <script src="/skin.js"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar__brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="wordmark">SW 자산 관리</span>
+      <span class="tagline">미사용 프로그램과 라이선스</span>
+      <span class="bar__meta" id="meta">기준일을 읽는 중이에요</span>
+    </div>
+    <div class="bar__actions">
+      <fieldset class="source" id="source" disabled>
+        <legend class="visually-hidden">보는 데이터</legend>
+        <label class="source__opt"><input type="radio" name="source" value="eval"><span>평가 스냅샷</span></label>
+        <label class="source__opt"><input type="radio" name="source" value="live"><span>내 PC</span></label>
+      </fieldset>
+      <span class="mode" id="mode" hidden></span>
+      <button type="button" class="icon-btn" id="skin" aria-label="밝은 화면(Refract)으로 바꾸기" title="화면 테마">
+        <svg class="skin-sun" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="skin-moon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.5 10.2A5.5 5.5 0 0 1 5.8 3.5a5.5 5.5 0 1 0 6.7 6.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="pill pill--ghost" id="new-chat">새 대화</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="panel" aria-label="자산 현황과 정리 후보">
+      <section class="card overview" aria-labelledby="sum-h">
+        <h2 id="sum-h">프로그램 현황</h2>
+        <div id="summary" aria-busy="true">
+          <div class="tally tally--loading" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="scan-h">
+        <h2 id="scan-h" class="block__title">점검</h2>
+        <div class="row">
+          <div class="row__text">
+            <span class="row__label">지금 점검</span>
+            <span class="row__sub" id="scan-last">내 PC의 실행 기록을 다시 읽어요. 아무것도 지우지 않아요.</span>
+          </div>
+          <button type="button" class="pill pill--ghost pill--small" id="scan">점검하기</button>
+        </div>
+        <div class="scan" id="scan-result" aria-live="polite"></div>
+        <div class="row">
+          <div class="row__text">
+            <span class="row__label">자동 점검 <span class="state-word" id="sched-word">확인 중</span></span>
+            <span class="row__sub" id="sched-status">작업 스케줄러 상태를 읽는 중이에요.</span>
+          </div>
+          <button type="button" class="pill pill--ghost pill--small" id="sched-open" aria-haspopup="dialog">설정</button>
+        </div>
+        <p class="note" id="sched-note" aria-live="polite"></p>
+      </section>
+
+      <section class="block" aria-labelledby="cand-h">
+        <h2 id="cand-h" class="block__title">정리 후보</h2>
+        <p class="block__sub">미사용으로 판단된 항목만 올라와요.</p>
+        <ul class="accounts" id="candidates"></ul>
+      </section>
+
+    </aside>
+
+    <main class="work">
+      <nav class="tabs" role="tablist" aria-label="보기">
+        <a role="tab" class="tab" id="tab-chat" href="#chat" aria-controls="view-chat">대화</a>
+        <a role="tab" class="tab" id="tab-ledger" href="#ledger" aria-controls="view-ledger">근거 장부</a>
+      </nav>
+
+      <section class="view view--chat" id="view-chat" role="tabpanel" aria-labelledby="tab-chat">
+        <div class="log" id="log" role="log" aria-live="polite">
+          <div class="empty" id="chat-empty">
+            <h1>어떤 프로그램과 라이선스를 확인할까요?</h1>
+            <p>사용 여부는 실행 기록으로, 라이선스는 회사 정책과 단가표로 판단해요. 정리는 승인한 항목만 해요.</p>
+            <div class="examples">
+              <button type="button" class="pill pill--ghost pill--small" data-ask="안 쓰는 프로그램 알려줘">미사용 프로그램</button>
+              <button type="button" class="pill pill--ghost pill--small" data-ask="안 쓰는 유료 프로그램 있어? 얼마나 아낄 수 있어?">유료 라이선스 절감액</button>
+              <button type="button" class="pill pill--ghost pill--small" data-ask="data/sample_project/requirements.txt에 회사에서 못 쓰는 라이선스 있어?">의존성 라이선스 검사</button>
+            </div>
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <label class="visually-hidden" for="q">질문</label>
+          <textarea id="q" name="q" rows="1" maxlength="2000" placeholder="질문을 입력하세요. Shift+Enter로 줄을 바꿔요." required></textarea>
+          <button type="submit" class="pill" id="send">보내기</button>
+        </form>
+      </section>
+
+      <section class="view view--ledger" id="view-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+        <div class="ledger__head">
+          <div>
+            <h1>근거 장부</h1>
+            <p>프로그램마다 상태와 그 근거가 된 마지막 실행 기록이에요.</p>
+          </div>
+          <div class="filters" role="group" aria-label="상태로 거르기" id="filters">
+            <button type="button" class="filter" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="filter" data-filter="unused" aria-pressed="false">미사용</button>
+            <button type="button" class="filter" data-filter="on_hold" aria-pressed="false">보류</button>
+            <button type="button" class="filter" data-filter="in_use" aria-pressed="false">사용 중</button>
+          </div>
+        </div>
+        <div class="card table-card" id="ledger">
+          <p class="state">장부를 읽는 중이에요.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- shown inside the chat, right under the answer that asked for it -->
+  <section class="card approval" id="approval" aria-labelledby="appr-h" hidden>
+    <h2 id="appr-h">정리할 항목을 골라 주세요</h2>
+    <p class="block__sub">고른 항목만 처리해요. 파일은 휴지통으로 옮기고, 프로그램은 그 프로그램의 공식 제거 프로그램으로 지워요.</p>
+    <p class="strip" id="approval-mode"></p>
+    <form id="approval-form">
+      <fieldset>
+        <legend class="visually-hidden">정리할 항목</legend>
+        <div id="approval-items" class="picks"></div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="pill pill--ghost" id="cancel">취소</button>
+        <button type="submit" class="pill" id="approve" disabled>선택 항목 승인</button>
+      </div>
+    </form>
+  </section>
+
+  <dialog class="dialog" id="sched-dialog" aria-labelledby="sched-h" aria-describedby="sched-desc">
+    <form method="dialog" class="dialog__form" id="sched-form" novalidate>
+      <header class="dialog__head">
+        <div>
+          <h2 id="sched-h">자동 점검 설정</h2>
+          <p id="sched-desc">정해 둔 때마다 내 PC의 실행 기록을 읽고, 알릴 것이 있으면 Windows 알림을 보내요. 아무것도 지우지 않아요.</p>
+        </div>
+        <button type="button" class="icon-btn" id="sched-close" aria-label="닫기">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <fieldset class="field">
+        <legend class="field__label">얼마나 자주</legend>
+        <div class="choices" id="freq">
+          <label class="choice"><input type="radio" name="freq" value="daily" checked><span class="choice__dot" aria-hidden="true"></span><span class="choice__text"><span>매일</span><small>하루 한 번</small></span></label>
+          <label class="choice"><input type="radio" name="freq" value="weekly"><span class="choice__dot" aria-hidden="true"></span><span class="choice__text"><span>요일 지정</span><small>고른 요일마다</small></span></label>
+          <label class="choice"><input type="radio" name="freq" value="interval"><span class="choice__dot" aria-hidden="true"></span><span class="choice__text"><span>며칠마다</span><small>7일, 15일, 30일처럼 간격을 정해서</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field" id="weekly-field" hidden>
+        <legend class="field__label">요일</legend>
+        <div class="days" id="sched-days">
+          <button type="button" class="day" data-day="Monday" aria-pressed="false" aria-label="월요일">월</button>
+          <button type="button" class="day" data-day="Tuesday" aria-pressed="false" aria-label="화요일">화</button>
+          <button type="button" class="day" data-day="Wednesday" aria-pressed="false" aria-label="수요일">수</button>
+          <button type="button" class="day" data-day="Thursday" aria-pressed="false" aria-label="목요일">목</button>
+          <button type="button" class="day" data-day="Friday" aria-pressed="false" aria-label="금요일">금</button>
+          <button type="button" class="day" data-day="Saturday" aria-pressed="false" aria-label="토요일">토</button>
+          <button type="button" class="day" data-day="Sunday" aria-pressed="false" aria-label="일요일">일</button>
+        </div>
+        <div class="quick">
+          <button type="button" class="text-btn" data-preset="weekdays">평일만</button>
+          <button type="button" class="text-btn" data-preset="weekend">주말만</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field" id="interval-field" hidden>
+        <legend class="field__label">간격</legend>
+        <div class="chips" id="interval-chips">
+          <label class="chip"><input type="radio" name="every" value="7" checked><span>7일</span></label>
+          <label class="chip"><input type="radio" name="every" value="15"><span>15일</span></label>
+          <label class="chip"><input type="radio" name="every" value="30"><span>30일</span></label>
+          <label class="chip"><input type="radio" name="every" value="custom"><span>직접 입력</span></label>
+        </div>
+        <div class="inline" id="custom-row" hidden>
+          <label class="visually-hidden" for="every-n">며칠마다</label>
+          <input class="input input--num" type="number" id="every-n" min="2" max="90" step="1" value="10" inputmode="numeric">
+          <span class="inline__unit">일마다 (2~90일)</span>
+        </div>
+        <div class="inline">
+          <label class="field__label" for="start-date">첫 점검 날짜</label>
+          <input class="input" type="date" id="start-date">
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label class="field__label" for="sched-time">시간</label>
+        <input class="input" type="time" id="sched-time" value="09:00" step="60">
+      </div>
+
+      <section class="preview" aria-labelledby="preview-h">
+        <h3 id="preview-h">다음 점검</h3>
+        <ol class="preview__list" id="preview-list"></ol>
+        <p class="preview__foot">PC가 켜져 있고 로그인해 있을 때 돌아요. 꺼져 있어 놓친 점검은 다음에 켜졌을 때 돌아요.</p>
+      </section>
+
+      <p class="strip" id="sched-admin" hidden>등록, 변경, 끄기는 관리자 권한이 필요해요. 관리자 터미널에서 화면을 다시 열어 주세요.</p>
+      <p class="dialog__error" id="sched-error" role="alert"></p>
+
+      <footer class="dialog__foot">
+        <div class="dialog__danger" id="remove-zone" hidden>
+          <button type="button" class="text-btn text-btn--danger" id="sched-remove">자동 점검 끄기</button>
+          <span class="confirm" id="remove-confirm" hidden>
+            <span>정말 끌까요?</span>
+            <button type="button" class="text-btn text-btn--danger" id="remove-yes">끄기</button>
+            <button type="button" class="text-btn" id="remove-no">그대로 두기</button>
+          </span>
+        </div>
+        <div class="actions">
+          <button type="button" class="pill pill--ghost" id="sched-cancel">취소</button>
+          <button type="submit" class="pill" id="sched-save">등록하기</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <noscript><p class="state">이 화면은 JavaScript가 필요해요. CLI(python -B -m src.cli)도 쓸 수 있어요.</p></noscript>
+</body>
+</html>
