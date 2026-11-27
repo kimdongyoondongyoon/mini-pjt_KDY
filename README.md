@@ -17,7 +17,7 @@
 <table>
 <tr>
 <th width="50%">보통 하는 방식</th>
-<th width="50%">File Steward</th>
+<th width="50%">SW 자산 관리 에이전트</th>
 </tr>
 <tr>
 <td valign="top">
