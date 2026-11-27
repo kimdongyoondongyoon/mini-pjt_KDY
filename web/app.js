@@ -123,7 +123,7 @@ async function loadSummary() {
     box.replaceChildren(el("p", { class: "state state--error", text: e.message }),
       el("button", { type: "button", class: "pill pill--ghost pill--small", id: "retry-summary", text: "다시 읽기" }));
     $("#retry-summary").addEventListener("click", loadSummary);
-    $("#ledger").replaceChildren(el("p", { class: "state state--error", text: "장부를 읽지 못했어요." }));
+    $("#ledger").replaceChildren(el("p", { class: "state state--error", text: "점검 세부 내용을 읽지 못했어요." }));
   } finally {
     box.setAttribute("aria-busy", "false");
   }
@@ -420,7 +420,7 @@ $("#remove-yes").addEventListener("click", () => applySchedule("/api/schedule/re
 function renderLedger() {
   const rows = state.ledger.filter((r) => state.filter === "all" || r.status === state.filter);
   const wrap = $("#ledger");
-  if (!state.ledger.length) { wrap.replaceChildren(el("p", { class: "state", text: "장부가 비어 있어요. 수집(python -B -m src.collect)을 먼저 돌려 주세요." })); return; }
+  if (!state.ledger.length) { wrap.replaceChildren(el("p", { class: "state", text: "점검 세부 내용이 비어 있어요. 수집(python -B -m src.collect)을 먼저 돌려 주세요." })); return; }
   if (!rows.length) { wrap.replaceChildren(el("p", { class: "state", text: "이 상태의 프로그램은 없어요." })); return; }
   const table = el("table");
   table.append(el("caption", { class: "visually-hidden", text: "프로그램별 상태와 근거" }));

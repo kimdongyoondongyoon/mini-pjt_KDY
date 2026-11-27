@@ -748,3 +748,8 @@ MCP 서버가 연결되지 않아서 대화 안에서만 진행함 (Ouroboros �
 - 테스트의 사내 문서보안 프로그램 예시 → "DocShield 5.20 / Example Security / C:\windows\DRM". history·README의 이 PC 회사 프로그램 이름도 DocShield·일반 표현으로 바꿈. git 기록(첫 커밋)에서도 옛 이름을 지움
 - 공개 소프트웨어 이름(7-Zip, 반디집, AhnLab V3, Citrix, Wacom 등)은 그대로
 - 확인: 저장소에 올라가는 파일에 회사 고유 이름 없음(git grep), check_snapshot 문제 없음, pytest 187개 통과 + 1개 건너뜀
+
+### 56. "근거 장부" → "점검 세부 내용" (2026-11-27, 사용자 요청)
+- 웹 화면의 탭·제목·안내 문구와 README·SERVICE의 이름을 "점검 세부 내용"으로. "점검 현황"은 왼쪽의 "프로그램 현황"·"점검" 칸과 헷갈릴 수 있어 쓰지 않음
+- 첫 커밋 뒤 사용자가 GitHub에서 README 제목을 "SW 자산 관리 에이전트"로 고침 → 그 커밋 위에 이어서 올림(강제 push 없음)
+
